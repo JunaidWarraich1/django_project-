@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}@{{ target_user.username }} — Pinmark{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="p-6 rounded-2xl bg-surface border border-bordercol flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+    <div class="flex items-center gap-4">
+      <div class="w-16 h-16 rounded-2xl bg-brand/10 border border-brand/30 flex items-center justify-center text-2xl font-bold text-brand font-mono">
+        {{ target_user.username|first|upper }}
+      </div>
+      <div>
+        <h1 class="text-xl font-bold text-white flex items-center gap-2">
+          <span>@{{ target_user.username }}</span>
+          {% if target_user == request.user %}
+            <span class="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-brand/10 text-brand border border-brand/20">You</span>
+          {% endif %}
+        </h1>
+        <p class="text-xs text-zinc-400 font-mono mt-0.5">
+          Member since {{ target_user.date_joined|date:"F Y" }}
+        </p>
+
+        <div class="flex items-center gap-4 mt-3 text-xs font-mono">
+          <div>
+            <span class="font-bold text-white">{{ followers_count }}</span>
+            <span class="text-zinc-500">followers</span>
+          </div>
+          <div>
+            <span class="font-bold text-white">{{ following_count }}</span>
+            <span class="text-zinc-500">following</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      {% include "bookmarks/partials/follow_button.html" %}
+    </div>
+  </div>
+
+  <div class="border-b border-bordercol pb-2 flex items-center justify-between">
+    <h2 class="text-sm font-semibold uppercase tracking-wider font-mono text-zinc-400">
+      Public Bookmarks ({{ page_obj.paginator.count }})
+    </h2>
+    {% if tag_slug %}
+      <span class="text-xs text-zinc-500 font-mono">
+        Filtered by #{{ tag_slug }} &bull;
+        <a href="{% url 'user_profile' target_user.username %}" class="text-brand hover:underline">Clear</a>
+      </span>
+    {% endif %}
+  </div>
+
+  {% include "bookmarks/partials/bookmark_list.html" %}
+</div>
+{% endblock %}

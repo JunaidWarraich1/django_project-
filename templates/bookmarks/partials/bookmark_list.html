@@ -1,0 +1,51 @@
+<div id="bookmark-list" class="space-y-3">
+  {% for bookmark in page_obj %}
+    {% include "bookmarks/partials/bookmark_card.html" with bookmark=bookmark %}
+  {% empty %}
+    <div class="text-center py-12 px-4 rounded-xl border border-dashed border-bordercol bg-surface/40">
+      <div class="text-3xl mb-3">📭</div>
+      <h4 class="font-semibold text-zinc-300 text-sm mb-1">No bookmarks found</h4>
+      <p class="text-xs text-zinc-500 max-w-sm mx-auto">
+        {% if query %}
+          No results matched "<span class="text-brand font-medium">{{ query }}</span>". Try clearing the search or using another keyword.
+        {% elif tag_slug %}
+          No bookmarks currently tagged with #{{ tag_slug }}.
+        {% else %}
+          Nothing has been saved here yet. Click <span class="text-brand font-medium">+ Add Bookmark</span> or press <kbd class="font-mono bg-darkbg border border-bordercol px-1.5 py-0.5 rounded text-xs">n</kbd> to save your first link!
+        {% endif %}
+      </p>
+    </div>
+  {% endfor %}
+
+  {% if page_obj.has_other_pages %}
+    <nav class="pt-6 flex items-center justify-between border-t border-bordercol text-xs font-mono">
+      <div>
+        {% if page_obj.has_previous %}
+          <a href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if tab %}&tab={{ tab }}{% endif %}{% if tag_slug %}&tag={{ tag_slug }}{% endif %}{% if privacy %}&privacy={{ privacy }}{% endif %}"
+             hx-get="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if tab %}&tab={{ tab }}{% endif %}{% if tag_slug %}&tag={{ tag_slug }}{% endif %}{% if privacy %}&privacy={{ privacy }}{% endif %}"
+             hx-target="#bookmark-list"
+             hx-push-url="true"
+             class="px-3 py-1.5 rounded-lg border border-bordercol bg-surface hover:border-brand text-zinc-300 hover:text-white transition-colors">
+            &larr; Previous
+          </a>
+        {% endif %}
+      </div>
+
+      <span class="text-zinc-500">
+        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+      </span>
+
+      <div>
+        {% if page_obj.has_next %}
+          <a href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if tab %}&tab={{ tab }}{% endif %}{% if tag_slug %}&tag={{ tag_slug }}{% endif %}{% if privacy %}&privacy={{ privacy }}{% endif %}"
+             hx-get="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if tab %}&tab={{ tab }}{% endif %}{% if tag_slug %}&tag={{ tag_slug }}{% endif %}{% if privacy %}&privacy={{ privacy }}{% endif %}"
+             hx-target="#bookmark-list"
+             hx-push-url="true"
+             class="px-3 py-1.5 rounded-lg border border-bordercol bg-surface hover:border-brand text-zinc-300 hover:text-white transition-colors">
+            Next &rarr;
+          </a>
+        {% endif %}
+      </div>
+    </nav>
+  {% endif %}
+</div>

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Import Browser Bookmarks — Pinmark{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto space-y-6">
+  <div>
+    <h1 class="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+      <span>📥</span> Import Browser Bookmarks
+    </h1>
+    <p class="text-xs text-zinc-400 mt-1">
+      Migrate your existing bookmarks from Chrome, Firefox, Safari, or Brave in seconds.
+    </p>
+  </div>
+
+  <div class="p-6 rounded-2xl bg-surface border border-bordercol space-y-6">
+    <div class="text-xs text-zinc-400 space-y-2 bg-darkbg p-4 rounded-xl border border-bordercol">
+      <h3 class="font-semibold text-zinc-200">How to export from your browser:</h3>
+      <ol class="list-decimal list-inside space-y-1 text-zinc-400">
+        <li>In Chrome / Brave / Edge: Press <kbd class="font-mono bg-surface border border-bordercol px-1.5 py-0.5 rounded text-zinc-300">Ctrl + Shift + O</kbd> (or <kbd class="font-mono bg-surface border border-bordercol px-1.5 py-0.5 rounded text-zinc-300">Cmd + Option + B</kbd> on Mac).</li>
+        <li>Click the menu icon (&vellip;) in the top-right and select <strong class="text-zinc-200">Export bookmarks</strong>.</li>
+        <li>Save the generated <code class="font-mono text-brand">bookmarks.html</code> file on your computer and upload it below.</li>
+      </ol>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="space-y-5">
+      {% csrf_token %}
+
+      <div>
+        <label class="block text-xs font-medium text-zinc-300 mb-2">
+          Select HTML Export File (.html / .htm)
+        </label>
+        {{ form.html_file }}
+        {% if form.html_file.errors %}
+          <p class="text-red-400 text-xs mt-1">{{ form.html_file.errors.0 }}</p>
+        {% endif %}
+      </div>
+
+      <div class="flex items-center gap-2 pt-1">
+        {{ form.is_private }}
+        <label for="{{ form.is_private.id_for_label }}" class="text-xs text-zinc-300 select-none">
+          Import all as Private by default (Only visible to you)
+        </label>
+      </div>
+
+      <div class="pt-3 border-t border-bordercol flex items-center justify-between">
+        <a href="{% url 'my_bookmarks' %}" class="text-xs text-zinc-400 hover:text-white">
+          Cancel
+        </a>
+        <button type="submit" class="px-5 py-2.5 text-xs font-semibold bg-brand text-black hover:bg-brand-hover transition-colors rounded-lg shadow-sm">
+          Start HTML Ingestion
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

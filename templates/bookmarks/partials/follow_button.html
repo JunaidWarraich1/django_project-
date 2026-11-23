@@ -1,0 +1,14 @@
+<div id="follow-btn-container" class="inline-block">
+  {% if request.user.is_authenticated and request.user != target_user %}
+    <button hx-post="{% url 'toggle_follow' target_user.username %}"
+            hx-target="#follow-btn-container"
+            hx-swap="innerHTML"
+            class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all {% if is_following %}bg-surface border border-bordercol text-zinc-300 hover:border-red-500/50 hover:text-red-400{% else %}bg-brand text-black hover:bg-brand-hover shadow-sm{% endif %}">
+      {% if is_following %}
+        &check; Following
+      {% else %}
+        + Follow
+      {% endif %}
+    </button>
+  {% endif %}
+</div>

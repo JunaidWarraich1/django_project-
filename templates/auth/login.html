@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Sign In — Pinmark{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto pt-8">
+  <div class="bg-surface border border-bordercol rounded-2xl p-8 shadow-xl">
+    <div class="text-center mb-6">
+      <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-brand/10 text-brand text-2xl mb-3">
+        📌
+      </div>
+      <h1 class="text-xl font-bold text-white tracking-tight">Sign in to Pinmark</h1>
+      <p class="text-xs text-zinc-400 mt-1">Access your personal bookmark vault and followed feeds</p>
+    </div>
+
+    {% if form.non_field_errors %}
+      <div class="mb-4 p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-xs text-red-300">
+        {% for error in form.non_field_errors %}
+          <p>{{ error }}</p>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <form method="post" action="{% url 'login' %}{% if request.GET.next %}?next={{ request.GET.next }}{% endif %}" class="space-y-4">
+      {% csrf_token %}
+      
+      <div>
+        <label for="id_username" class="block text-xs font-medium text-zinc-300 mb-1.5">Username</label>
+        <input type="text" name="username" id="id_username" required autofocus
+               class="w-full bg-darkbg border border-bordercol rounded-lg px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-brand transition-colors">
+        {% if form.username.errors %}
+          <p class="text-xs text-red-400 mt-1">{{ form.username.errors.0 }}</p>
+        {% endif %}
+      </div>
+
+      <div>
+        <label for="id_password" class="block text-xs font-medium text-zinc-300 mb-1.5">Password</label>
+        <input type="password" name="password" id="id_password" required
+               class="w-full bg-darkbg border border-bordercol rounded-lg px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-brand transition-colors">
+        {% if form.password.errors %}
+          <p class="text-xs text-red-400 mt-1">{{ form.password.errors.0 }}</p>
+        {% endif %}
+      </div>
+
+      <button type="submit"
+              class="w-full py-2.5 px-4 bg-brand hover:bg-brand-hover text-black font-semibold text-sm rounded-lg transition-colors shadow-sm mt-2">
+        Sign In
+      </button>
+    </form>
+
+    <div class="mt-6 pt-6 border-t border-bordercol text-center">
+      <p class="text-xs text-zinc-400">
+        Don't have an account?
+        <a href="{% url 'register' %}" class="text-brand hover:underline font-medium">Create one</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

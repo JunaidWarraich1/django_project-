@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Feed — Pinmark{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h1 class="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+        <span>🌐</span> Public Discovery Feed
+      </h1>
+      <p class="text-xs text-zinc-400 mt-0.5">
+        Curated links, articles, and engineering references shared by the community.
+      </p>
+    </div>
+
+    <div class="flex items-center gap-2">
+      {% if user.is_authenticated %}
+        <div class="inline-flex rounded-lg border border-bordercol bg-surface p-1 text-xs">
+          <a href="?tab=all{% if query %}&q={{ query }}{% endif %}{% if tag_slug %}&tag={{ tag_slug }}{% endif %}"
+             class="px-3 py-1 rounded-md font-medium transition-colors {% if tab == 'all' %}bg-surface-light text-brand shadow-sm{% else %}text-zinc-400 hover:text-white{% endif %}">
+            All Public
+          </a>
+          <a href="?tab=following{% if query %}&q={{ query }}{% endif %}{% if tag_slug %}&tag={{ tag_slug }}{% endif %}"
+             class="px-3 py-1 rounded-md font-medium transition-colors {% if tab == 'following' %}bg-surface-light text-brand shadow-sm{% else %}text-zinc-400 hover:text-white{% endif %}">
+            Following Feed
+          </a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="relative">
+    <input type="search"
+           id="search-input"
+           name="q"
+           value="{{ query }}"
+           placeholder="Search by title, description, URL, or tag... (Press '/' to focus)"
+           hx-get="{% url 'feed' %}"
+           hx-trigger="keyup changed delay:300ms, search"
+           hx-target="#bookmark-list"
+           hx-push-url="true"
+           hx-include="[name='tab'],[name='tag']"
+           class="w-full bg-surface border border-bordercol rounded-xl pl-10 pr-4 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-brand shadow-sm transition-all">
+    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-500 text-sm">
+      🔍
+    </div>
+    <input type="hidden" name="tab" value="{{ tab }}">
+    {% if tag_slug %}
+      <input type="hidden" name="tag" value="{{ tag_slug }}">
+    {% endif %}
+  </div>
+
+  {% if tag_slug %}
+    <div class="flex items-center gap-2 text-xs">
+      <span class="text-zinc-500">Filtered by tag:</span>
+      <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-brand/10 border border-brand/30 text-brand font-mono font-medium">
+        #{{ tag_slug }}
+        <a href="?tab={{ tab }}{% if query %}&q={{ query }}{% endif %}" class="hover:text-white font-bold ml-1" title="Clear tag filter">&times;</a>
+      </span>
+    </div>
+  {% endif %}
+
+  {% if popular_tags %}
+    <div class="flex flex-wrap items-center gap-1.5 pt-1">
+      <span class="text-[11px] font-mono text-zinc-500 uppercase tracking-wider mr-1">Popular:</span>
+      {% for t in popular_tags %}
+        <a href="?tag={{ t.slug }}{% if tab %}&tab={{ tab }}{% endif %}"
+           class="text-[11px] font-mono px-2 py-0.5 rounded border border-bordercol/60 bg-surface text-zinc-400 hover:text-brand hover:border-brand/40 transition-colors">
+          #{{ t.name }}
+        </a>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% include "bookmarks/partials/bookmark_list.html" %}
+</div>
+{% endblock %}

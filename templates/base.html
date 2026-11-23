@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Pinmark — Minimalist Social Bookmarking{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: '#d4af37',
+            'brand-hover': '#e5c07b',
+            darkbg: '#0b0b0c',
+            surface: '#141416',
+            'surface-light': '#1c1c1f',
+            bordercol: '#27272a',
+            'bordercol-subtle': '#1f1f23',
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-darkbg text-zinc-100 min-h-screen font-sans antialiased flex flex-col selection:bg-brand selection:text-black"
+      hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+
+  <header class="border-b border-bordercol bg-surface/80 backdrop-blur sticky top-0 z-40">
+    <div class="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-6">
+        <a href="{% url 'feed' %}" class="font-bold text-lg tracking-tight text-brand flex items-center gap-2 hover:opacity-90 transition-opacity">
+          <span>📌</span> Pinmark
+        </a>
+        <nav class="hidden sm:flex items-center gap-4 text-sm font-medium">
+          <a href="{% url 'feed' %}" class="text-zinc-300 hover:text-brand transition-colors {% if request.resolver_match.url_name == 'feed' %}text-brand font-semibold{% endif %}">
+            Public Feed
+          </a>
+          {% if user.is_authenticated %}
+            <a href="{% url 'my_bookmarks' %}" class="text-zinc-300 hover:text-brand transition-colors {% if request.resolver_match.url_name == 'my_bookmarks' %}text-brand font-semibold{% endif %}">
+              My Bookmarks
+            </a>
+            <a href="{% url 'import_bookmarks' %}" class="text-zinc-400 hover:text-brand transition-colors {% if request.resolver_match.url_name == 'import_bookmarks' %}text-brand font-semibold{% endif %}">
+              Import
+            </a>
+          {% endif %}
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-3 text-sm">
+        <button onclick="toggleModal('shortcuts-modal')" class="hidden md:inline-flex items-center gap-1.5 px-2 py-1 text-xs text-zinc-400 hover:text-zinc-200 bg-surface-light border border-bordercol rounded-md" title="Keyboard Shortcuts (?)">
+          <kbd class="font-mono text-[10px] bg-zinc-800 px-1 py-0.5 rounded border border-zinc-700">?</kbd>
+          <span>Shortcuts</span>
+        </button>
+
+        {% if user.is_authenticated %}
+          <button onclick="toggleModal('new-bookmark-modal')" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-brand text-black hover:bg-brand-hover transition-colors rounded-lg shadow-sm">
+            <span>+</span>
+            <span>Add Bookmark</span>
+            <kbd class="hidden sm:inline font-mono text-[10px] bg-black/20 px-1 py-0.5 rounded ml-1">n</kbd>
+          </button>
+
+          <a href="{% url 'user_profile' user.username %}" class="text-xs font-mono text-zinc-300 hover:text-brand px-2 py-1 bg-surface-light border border-bordercol rounded-md">
+            @{{ user.username }}
+          </a>
+
+          <a href="{% url 'logout' %}" class="text-xs text-zinc-400 hover:text-red-400 transition-colors">
+            Log out
+          </a>
+        {% else %}
+          <a href="{% url 'login' %}" class="text-xs font-medium text-zinc-300 hover:text-white px-3 py-1.5 rounded-lg border border-bordercol hover:border-zinc-700 transition-all">
+            Sign In
+          </a>
+          <a href="{% url 'register' %}" class="text-xs font-semibold bg-brand text-black hover:bg-brand-hover px-3 py-1.5 rounded-lg transition-all">
+            Get Started
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  {% if messages %}
+    <div class="max-w-5xl mx-auto px-4 pt-4 w-full">
+      {% for message in messages %}
+        <div class="p-3 mb-2 rounded-lg text-sm border {% if message.tags == 'error' %}bg-red-500/10 border-red-500/30 text-red-300{% else %}bg-emerald-500/10 border-emerald-500/30 text-emerald-300{% endif %} flex items-center justify-between">
+          <span>{{ message }}</span>
+          <button onclick="this.parentElement.remove()" class="text-xs opacity-70 hover:opacity-100">&times;</button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <main class="max-w-5xl mx-auto px-4 py-8 flex-1 w-full">
+    {% block content %}
+    {% endblock %}
+  </main>
+
+  <footer class="border-t border-bordercol py-6 text-center text-xs text-zinc-500">
+    <div class="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <p>Pinmark &bull; Hypermedia-Driven Social Bookmarking Engine</p>
+      <p class="font-mono text-[11px] text-zinc-600">Built with Django &bull; HTMX &bull; Tailwind CSS</p>
+    </div>
+  </footer>
+
+  {% if user.is_authenticated %}
+    <div id="new-bookmark-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+      <div class="bg-surface border border-bordercol rounded-2xl max-w-lg w-full p-6 shadow-2xl relative" onclick="event.stopPropagation()">
+        <div class="flex items-center justify-between pb-4 mb-4 border-b border-bordercol">
+          <h3 class="font-bold text-base text-white flex items-center gap-2">
+            <span>📌</span> Add New Bookmark
+          </h3>
+          <button onclick="toggleModal('new-bookmark-modal')" class="text-zinc-400 hover:text-white text-lg font-bold">&times;</button>
+        </div>
+
+        <form hx-post="{% url 'bookmark_create' %}"
+              hx-target="#bookmark-list"
+              hx-swap="afterbegin"
+              hx-on::after-request="if(event.detail.successful) { toggleModal('new-bookmark-modal'); this.reset(); }"
+              class="space-y-4">
+          <div>
+            <label class="block text-xs font-medium text-zinc-300 mb-1">URL</label>
+            <input type="url" name="url" required autofocus
+                   placeholder="https://example.com/interesting-post"
+                   class="w-full bg-darkbg border border-bordercol rounded-lg px-3 py-2 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-brand">
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-zinc-300 mb-1">Title</label>
+            <input type="text" name="title" required
+                   placeholder="Resource title"
+                   class="w-full bg-darkbg border border-bordercol rounded-lg px-3 py-2 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-brand">
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-zinc-300 mb-1">Description (Optional)</label>
+            <textarea name="description" rows="3"
+                      placeholder="Key takeaways or summary notes..."
+                      class="w-full bg-darkbg border border-bordercol rounded-lg px-3 py-2 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-brand"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-zinc-300 mb-1">Tags (Comma-separated)</label>
+            <input type="text" name="tags_input"
+                   placeholder="python, backend, architecture"
+                   class="w-full bg-darkbg border border-bordercol rounded-lg px-3 py-2 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-brand">
+          </div>
+
+          <div class="flex items-center gap-2 pt-1">
+            <input type="checkbox" name="is_private" id="modal_is_private"
+                   class="w-4 h-4 rounded border-bordercol text-brand focus:ring-brand bg-darkbg">
+            <label for="modal_is_private" class="text-xs text-zinc-300 select-none">
+              Mark as Private (Visible only to you)
+            </label>
+          </div>
+
+          <div class="flex items-center justify-end gap-3 pt-4 border-t border-bordercol">
+            <button type="button" onclick="toggleModal('new-bookmark-modal')" class="px-4 py-2 text-xs font-medium text-zinc-400 hover:text-white">
+              Cancel
+            </button>
+            <button type="submit" class="px-5 py-2 text-xs font-semibold bg-brand text-black hover:bg-brand-hover transition-colors rounded-lg">
+              Save Bookmark
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  {% endif %}
+
+  <div id="shortcuts-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4" onclick="toggleModal('shortcuts-modal')">
+    <div class="bg-surface border border-bordercol rounded-2xl max-w-md w-full p-6 shadow-2xl relative" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between pb-3 mb-4 border-b border-bordercol">
+        <h3 class="font-bold text-sm text-white flex items-center gap-2">
+          <span>⌨️</span> Keyboard Shortcuts
+        </h3>
+        <button onclick="toggleModal('shortcuts-modal')" class="text-zinc-400 hover:text-white text-lg font-bold">&times;</button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div class="flex items-center justify-between py-1.5 border-b border-bordercol/40">
+          <span class="text-zinc-300">Focus search bar</span>
+          <kbd class="font-mono bg-darkbg border border-bordercol px-2 py-1 rounded text-brand">/</kbd>
+        </div>
+        <div class="flex items-center justify-between py-1.5 border-b border-bordercol/40">
+          <span class="text-zinc-300">Open new bookmark modal</span>
+          <kbd class="font-mono bg-darkbg border border-bordercol px-2 py-1 rounded text-brand">n</kbd>
+        </div>
+        <div class="flex items-center justify-between py-1.5 border-b border-bordercol/40">
+          <span class="text-zinc-300">Close modal / Clear search</span>
+          <kbd class="font-mono bg-darkbg border border-bordercol px-2 py-1 rounded text-brand">Esc</kbd>
+        </div>
+        <div class="flex items-center justify-between py-1.5 border-b border-bordercol/40">
+          <span class="text-zinc-300">Navigate bookmarks</span>
+          <div class="flex gap-1">
+            <kbd class="font-mono bg-darkbg border border-bordercol px-2 py-1 rounded text-brand">j</kbd>
+            <kbd class="font-mono bg-darkbg border border-bordercol px-2 py-1 rounded text-brand">k</kbd>
+          </div>
+        </div>
+        <div class="flex items-center justify-between py-1.5">
+          <span class="text-zinc-300">Show keyboard shortcuts</span>
+          <kbd class="font-mono bg-darkbg border border-bordercol px-2 py-1 rounded text-brand">?</kbd>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function toggleModal(modalId) {
+      const modal = document.getElementById(modalId);
+      if (modal) {
+        modal.classList.toggle('hidden');
+      }
+    }
+
+    document.addEventListener('keydown', function(e) {
+      const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
+      if (activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select') {
+        if (e.key === 'Escape') {
+          document.activeElement.blur();
+        }
+        return;
+      }
+
+      if (e.key === '/') {
+        e.preventDefault();
+        const searchInput = document.getElementById('search-input');
+        if (searchInput) {
+          searchInput.focus();
+          searchInput.select();
+        }
+      } else if (e.key === 'n' || e.key === 'N') {
+        e.preventDefault();
+        toggleModal('new-bookmark-modal');
+      } else if (e.key === '?') {
+        e.preventDefault();
+        toggleModal('shortcuts-modal');
+      } else if (e.key === 'Escape') {
+        const newModal = document.getElementById('new-bookmark-modal');
+        const scModal = document.getElementById('shortcuts-modal');
+        if (newModal && !newModal.classList.contains('hidden')) newModal.classList.add('hidden');
+        if (scModal && !scModal.classList.contains('hidden')) scModal.classList.add('hidden');
+      } else if (e.key === 'j') {
+        const cards = Array.from(document.querySelectorAll('#bookmark-list article'));
+        if (cards.length > 0) {
+          window.scrollBy({ top: 120, behavior: 'smooth' });
+        }
+      } else if (e.key === 'k') {
+        window.scrollBy({ top: -120, behavior: 'smooth' });
+      }
+    });
+  </script>
+</body>
+</html>

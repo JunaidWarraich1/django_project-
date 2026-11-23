@@ -1,0 +1,82 @@
+{% load bookmark_filters %}
+
+<article id="bookmark-{{ bookmark.id }}" class="p-4 rounded-xl bg-surface border border-bordercol hover:border-brand/40 transition-all group">
+  <div class="flex items-start justify-between gap-4">
+    <div class="space-y-1.5 flex-1 min-w-0">
+      <div class="flex flex-wrap items-center gap-2">
+        <a href="{{ bookmark.url }}" target="_blank" rel="noopener noreferrer"
+           class="font-semibold text-zinc-100 hover:text-brand transition-colors text-base break-words">
+          {% if query %}
+            {{ bookmark.title|highlight:query }}
+          {% else %}
+            {{ bookmark.title }}
+          {% endif %}
+        </a>
+        <a href="{{ bookmark.url }}" target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center gap-1 text-[11px] font-mono text-zinc-500 hover:text-zinc-300 bg-surface-light px-2 py-0.5 rounded border border-bordercol">
+          <span>{{ bookmark.url|domain }}</span>
+          <span class="text-[9px]">↗</span>
+        </a>
+
+        {% if bookmark.user == request.user %}
+          <button hx-post="{% url 'bookmark_toggle_privacy' bookmark.id %}"
+                  hx-target="#bookmark-{{ bookmark.id }}"
+                  hx-swap="outerHTML"
+                  class="text-[10px] uppercase font-mono px-2 py-0.5 rounded transition-all cursor-pointer {% if bookmark.is_private %}bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:bg-amber-500/25{% else %}bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25{% endif %}"
+                  title="Click to toggle privacy">
+            {% if bookmark.is_private %}🔒 Private{% else %}🌐 Public{% endif %}
+          </button>
+        {% elif bookmark.is_private %}
+          <span class="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">
+            🔒 Private
+          </span>
+        {% endif %}
+      </div>
+
+      {% if bookmark.description %}
+        <p class="text-sm text-zinc-400 leading-relaxed break-words">
+          {% if query %}
+            {{ bookmark.description|highlight:query }}
+          {% else %}
+            {{ bookmark.description }}
+          {% endif %}
+        </p>
+      {% endif %}
+
+      <div class="flex flex-wrap items-center gap-2 pt-2 text-xs">
+        <a href="{% url 'user_profile' bookmark.user.username %}" class="text-zinc-400 hover:text-brand font-mono font-medium">
+          @{{ bookmark.user.username }}
+        </a>
+        <span class="text-zinc-600">&bull;</span>
+        <span class="text-zinc-500 font-mono">{{ bookmark.created_at|date:"M d, Y" }}</span>
+
+        {% if bookmark.tags.all %}
+          <span class="text-zinc-600">&bull;</span>
+          <div class="flex flex-wrap items-center gap-1.5">
+            {% for tag in bookmark.tags.all %}
+              <a href="?tag={{ tag.slug }}{% if tab %}&tab={{ tab }}{% endif %}"
+                 class="text-brand/80 hover:text-brand bg-brand/10 hover:bg-brand/20 border border-brand/20 px-2 py-0.5 rounded text-[11px] font-mono transition-colors">
+                #{{ tag.name }}
+              </a>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if bookmark.user == request.user %}
+      <div class="flex items-center gap-1 opacity-60 group-hover:opacity-100 transition-opacity shrink-0">
+        <button hx-delete="{% url 'bookmark_delete' bookmark.id %}"
+                hx-target="#bookmark-{{ bookmark.id }}"
+                hx-swap="outerHTML"
+                hx-confirm="Delete this bookmark permanently?"
+                class="p-1.5 text-zinc-500 hover:text-red-400 rounded-md hover:bg-red-500/10 transition-colors"
+                title="Delete Bookmark">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+        </button>
+      </div>
+    {% endif %}
+  </div>
+</article>

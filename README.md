@@ -97,6 +97,13 @@ python manage.py runserver
 
 Open `http://127.0.0.1:8000/` in your browser.
 
+### 6. Testing HTML Bookmark Import
+
+A Netscape-compliant browser export file `sample_bookmarks.html` is included in the project root. To test file ingestion:
+1. Navigate to `http://127.0.0.1:8000/import/`.
+2. Select `sample_bookmarks.html` and click **Upload & Import Bookmarks**.
+3. Bookmarks and hierarchical folder tags will be extracted via BeautifulSoup into your personal vault.
+
 ---
 
 ## Test Suite Execution

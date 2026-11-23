@@ -1,12 +1,15 @@
+import os
 from pathlib import Path
+from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BASE_DIR / ".env")
 
-SECRET_KEY = "django-insecure-)%t1hs=yiot^mg=tegm(^z&t$e(5l$x=&k91w6=5ka2%$p=q)2"
+SECRET_KEY = os.getenv("SECRET_KEY", "django-insecure-)%t1hs=yiot^mg=tegm(^z&t$e(5l$x=&k91w6=5ka2%$p=q)2")
 
-DEBUG = True
+DEBUG = os.getenv("DEBUG", "True").lower() in ("true", "1", "yes")
 
-ALLOWED_HOSTS = ["*"]
+ALLOWED_HOSTS = [h.strip() for h in os.getenv("ALLOWED_HOSTS", "*").split(",") if h.strip()]
 
 INSTALLED_APPS = [
     "django.contrib.admin",

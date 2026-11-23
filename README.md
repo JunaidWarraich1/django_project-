@@ -61,8 +61,8 @@ pinmark/
 ### 1. Clone & Set Up Virtual Environment
 
 ```bash
-git clone https://github.com/JunaidWarraich1/django_project.git
-cd django_project
+git clone https://github.com/JunaidWarraich1/django_project-.git
+cd django_project-
 python -m venv .venv
 ```
 

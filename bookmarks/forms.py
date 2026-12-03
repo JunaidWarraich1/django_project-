@@ -1,5 +1,6 @@
 from django import forms
 from django.contrib.auth.models import User
+from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.utils.text import slugify
 from .models import Bookmark, Tag
@@ -69,6 +70,9 @@ class BookmarkForm(forms.ModelForm):
         return instance
 
 
+MAX_IMPORT_FILE_BYTES = 2 * 1024 * 1024  # 2 MB
+
+
 class BookmarkImportForm(forms.Form):
     html_file = forms.FileField(
         widget=forms.FileInput(
@@ -88,6 +92,12 @@ class BookmarkImportForm(forms.Form):
         ),
     )
 
+    def clean_html_file(self):
+        uploaded_file = self.cleaned_data["html_file"]
+        if uploaded_file.size > MAX_IMPORT_FILE_BYTES:
+            raise ValidationError("File is too large (maximum 2 MB).")
+        return uploaded_file
+
 
 class RegisterForm(forms.ModelForm):
     password = forms.CharField(
@@ -97,7 +107,6 @@ class RegisterForm(forms.ModelForm):
                 "placeholder": "••••••••",
             }
         ),
-        min_length=6,
     )
     password_confirm = forms.CharField(
         widget=forms.PasswordInput(
@@ -106,7 +115,6 @@ class RegisterForm(forms.ModelForm):
                 "placeholder": "••••••••",
             }
         ),
-        min_length=6,
     )
 
     class Meta:
@@ -133,4 +141,15 @@ class RegisterForm(forms.ModelForm):
         password_confirm = cleaned_data.get("password_confirm")
         if password and password_confirm and password != password_confirm:
             raise ValidationError("Passwords do not match.")
+
+        if password:
+            # Run the validators from AUTH_PASSWORD_VALIDATORS (length, common, numeric, similarity)
+            candidate = User(
+                username=cleaned_data.get("username", ""),
+                email=cleaned_data.get("email", ""),
+            )
+            try:
+                validate_password(password, candidate)
+            except ValidationError as error:
+                self.add_error("password", error)
         return cleaned_data

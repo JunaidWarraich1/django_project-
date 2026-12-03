@@ -1,6 +1,8 @@
-from django.test import TestCase, Client
+from django.test import TestCase, Client, SimpleTestCase
 from django.contrib.auth.models import User
+from django.contrib.auth import get_user_model
 from django.urls import reverse
+from bookmarks.templatetags.bookmark_filters import highlight
 from django.db.models import Q
 from bookmarks.models import Bookmark, Tag, UserProfile
 from bookmarks.templatetags.bookmark_filters import domain, highlight
@@ -164,3 +166,38 @@ class ViewAndHTMXTests(TestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertFalse(Bookmark.objects.filter(pk=self.bm1.pk).exists())
+class HighlughtFilterTests(SimpleTestCase):
+    def test_script_in_text_is_escasped(self):
+        result=highlight("<img src=x onerror=alert(1)>hello","hello")
+        self.assertNotIn("<img",result)
+        self.assertIn("&lt;img",result)
+        self.assertIn("<mark",result)
+    def test_query_is_highighted(self):
+        result=highlight("Learn Django","django")
+        self.assertIn(">Django</mark>",result)
+class LoginRedirectTests(TestCase):
+    def setUp(self):
+        User = get_user_model()
+        User.objects.create_user(username="alice", password="StrongPass!234")
+        self.url = reverse("login")
+        self.credentials = {"username": "alice", "password": "StrongPass!234"}
+
+    def test_external_next_is_ignored(self):
+        response = self.client.post(
+            self.url + "?next=https://example.invalid/landing", self.credentials
+        )
+        self.assertRedirects(response, reverse("feed"), fetch_redirect_response=False)
+
+    def test_protocol_relative_next_is_ignored(self):
+        response = self.client.post(
+            self.url + "?next=//example.invalid/landing", self.credentials
+        )
+        self.assertRedirects(response, reverse("feed"), fetch_redirect_response=False)
+
+    def test_safe_internal_next_is_followed(self):
+        # we use the login page's own address as a safe, different target
+        safe_target = reverse("login")
+        response = self.client.post(
+            self.url + "?next=" + safe_target, self.credentials
+        )
+        self.assertRedirects(response, safe_target, fetch_redirect_response=False)        

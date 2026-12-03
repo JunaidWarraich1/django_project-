@@ -7,6 +7,7 @@ from django.core.paginator import Paginator
 from django.db.models import Q
 from django.http import HttpResponse, HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_http_methods, require_POST
 
 from .forms import BookmarkForm, BookmarkImportForm, RegisterForm
@@ -22,9 +23,11 @@ def feed_view(request):
     queryset = Bookmark.objects.select_related("user").prefetch_related("tags")
 
     if tab == "following" and request.user.is_authenticated:
-        following_profiles = request.user.profile.following.all()
-        following_users = [p.user for p in following_profiles]
-        queryset = queryset.filter(user__in=following_users, is_private=False)
+        # One query: filter by the followed profiles instead of loading every user
+        queryset = queryset.filter(
+            user__profile__in=request.user.profile.following.all(),
+            is_private=False,
+        )
     else:
         tab = "all"
         queryset = queryset.filter(is_private=False)
@@ -281,14 +284,21 @@ def login_view(request):
             user = form.get_user()
             login(request, user)
             messages.success(request, f"Welcome back, @{user.username}!")
-            next_url = request.GET.get("next") or "feed"
-            return redirect(next_url)
+            next_url = request.POST.get("next") or request.GET.get("next")
+            if next_url and url_has_allowed_host_and_scheme(
+                url=next_url,
+                allowed_hosts={request.get_host()},
+                require_https=request.is_secure(),
+            ):
+                return redirect(next_url)
+            return redirect("feed")
     else:
         form = AuthenticationForm()
 
     return render(request, "auth/login.html", {"form": form})
 
 
+@require_POST
 def logout_view(request):
     logout(request)
     messages.info(request, "You have been logged out.")

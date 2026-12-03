@@ -1,15 +1,46 @@
 import os
+import sys
 from pathlib import Path
+
+from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 
-SECRET_KEY = os.getenv("SECRET_KEY", "django-insecure-)%t1hs=yiot^mg=tegm(^z&t$e(5l$x=&k91w6=5ka2%$p=q)2")
+# Safe by default: DEBUG is OFF unless you explicitly set DEBUG=True in your .env file.
+DEBUG = os.getenv("DEBUG", "False").lower() in ("true", "1", "yes")
 
-DEBUG = os.getenv("DEBUG", "True").lower() in ("true", "1", "yes")
+# Running "python manage.py test" or pytest should not need a production setup.
+TESTING = "test" in sys.argv or "pytest" in sys.modules
 
-ALLOWED_HOSTS = [h.strip() for h in os.getenv("ALLOWED_HOSTS", "*").split(",") if h.strip()]
+SECRET_KEY = os.getenv("SECRET_KEY", "")
+if not SECRET_KEY:
+    if DEBUG or TESTING:
+        # Throwaway key for local development and tests only.
+        SECRET_KEY = "dev-only-key-not-for-production-" + "x" * 30
+    else:
+        raise ImproperlyConfigured(
+            "SECRET_KEY is not set. Copy .env.example to .env and set SECRET_KEY "
+            "(and DEBUG=True for local development)."
+        )
+
+ALLOWED_HOSTS = [
+    h.strip()
+    for h in os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
+    if h.strip()
+]
+
+# HTTPS and cookie hardening: only applied when DEBUG is off (production).
+if not DEBUG and not TESTING:
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 31536000
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = True
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 INSTALLED_APPS = [
     "django.contrib.admin",

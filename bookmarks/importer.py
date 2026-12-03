@@ -3,9 +3,34 @@ from django.utils.text import slugify
 from .models import Bookmark, Tag
 
 
+MAX_IMPORT_BOOKMARKS = 1000
+ROOT_FOLDER_NAMES = ("Bookmarks", "Bookmarks Bar", "Other Bookmarks")
+
+
+def get_enclosing_folder(link):
+    """Return the name of the folder (<dl> list) that really contains this link.
+
+    In a Netscape export a folder is a heading (<h3>) followed by a <dl> list.
+    The link's nearest <dl> ancestor is the folder it sits in, so a bookmark
+    placed after a child folder is closed still belongs to the parent folder.
+    """
+    folder_list = link.find_parent("dl")
+    if folder_list is None:
+        return ""
+    heading = folder_list.find_previous_sibling(["h3", "h1"])
+    if heading is None:
+        return ""
+    name = heading.get_text().strip()
+    return "" if name in ROOT_FOLDER_NAMES else name
+
+
 def parse_and_import_bookmarks(html_content, user, default_private=False):
     soup = BeautifulSoup(html_content, "html.parser")
     links = soup.find_all("a")
+    if len(links) > MAX_IMPORT_BOOKMARKS:
+        raise ValueError(
+            f"Too many bookmarks in one file ({len(links)}); the limit is {MAX_IMPORT_BOOKMARKS}."
+        )
     created_count = 0
     skipped_count = 0
 
@@ -41,11 +66,9 @@ def parse_and_import_bookmarks(html_content, user, default_private=False):
         tags_raw = a.get("tags", "")
         tag_names = [t.strip() for t in tags_raw.split(",") if t.strip()]
 
-        folder = a.find_previous(["h3", "h1"])
-        if folder and folder.get_text().strip() not in ("Bookmarks", "Bookmarks Bar", "Other Bookmarks"):
-            folder_tag = folder.get_text().strip().lower()
-            if folder_tag and folder_tag not in [t.lower() for t in tag_names]:
-                tag_names.append(folder_tag)
+        folder_tag = get_enclosing_folder(a).lower()
+        if folder_tag and folder_tag not in [t.lower() for t in tag_names]:
+            tag_names.append(folder_tag)
 
         bookmark = Bookmark.objects.create(
             user=user,

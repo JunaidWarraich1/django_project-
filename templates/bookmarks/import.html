@@ -31,6 +31,7 @@
           Select HTML Export File (.html / .htm)
         </label>
         {{ form.html_file }}
+        <p>Limits: up to {{ max_file_mb }} MB per file and {{ max_bookmarks }} bookmarks per import.</p>
         {% if form.html_file.errors %}
           <p class="text-red-400 text-xs mt-1">{{ form.html_file.errors.0 }}</p>
         {% endif %}

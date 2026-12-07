@@ -116,8 +116,8 @@
           </h3>
           <button onclick="toggleModal('new-bookmark-modal')" class="text-zinc-400 hover:text-white text-lg font-bold">&times;</button>
         </div>
-
-        <form hx-post="{% url 'bookmark_create' %}"
+        <form id="new-bookmark-form"
+              hx-post="{% url 'bookmark_create' %}"
               hx-target="#bookmark-list"
               hx-swap="afterbegin"
               hx-on::after-request="if(event.detail.successful) { toggleModal('new-bookmark-modal'); this.reset(); }"
@@ -209,6 +209,12 @@
   </div>
 
   <script>
+    document.body.addEventListener('htmx:beforeSwap', function (event) {
+      if (event.detail.xhr.status === 400) {
+        event.detail.shouldSwap = true;
+        event.detail.isError = false;
+      }
+    });
     function toggleModal(modalId) {
       const modal = document.getElementById(modalId);
       if (modal) {

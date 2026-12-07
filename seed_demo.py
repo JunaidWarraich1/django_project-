@@ -4,8 +4,8 @@ import django
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
 django.setup()
 
-from django.contrib.auth.models import User
-from bookmarks.models import Bookmark, Tag, UserProfile
+from django.contrib.auth.models import User  # noqa: E402
+from bookmarks.models import Bookmark, Tag, UserProfile  # noqa: E402
 
 users_data = [
     ("alex", "alex@example.com", "password123"),

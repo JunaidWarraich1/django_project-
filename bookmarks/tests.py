@@ -5,7 +5,7 @@ from django.urls import reverse
 from bookmarks.templatetags.bookmark_filters import highlight
 from django.db.models import Q
 from bookmarks.models import Bookmark, Tag, UserProfile
-from bookmarks.templatetags.bookmark_filters import domain, highlight
+from bookmarks.templatetags.bookmark_filters import domain
 from bookmarks.importer import parse_and_import_bookmarks
 
 

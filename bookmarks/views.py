@@ -1,5 +1,5 @@
 from django.contrib import messages
-from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.models import User
@@ -13,7 +13,8 @@ from django.views.decorators.http import require_http_methods, require_POST
 from .forms import BookmarkForm, BookmarkImportForm, RegisterForm
 from .importer import parse_and_import_bookmarks
 from .models import Bookmark, Tag, UserProfile
-
+from .forms import MAX_IMPORT_FILE_BYTES
+from .importer import MAX_IMPORT_BOOKMARKS
 
 def feed_view(request):
     tab = request.GET.get("tab", "all")
@@ -129,8 +130,10 @@ def bookmark_create_view(request):
         return redirect("my_bookmarks")
 
     if request.htmx:
-        return render(request, "bookmarks/partials/bookmark_form.html", {"form": form}, status=400)
-
+        response = render(request, "bookmarks/partials/bookmark_form.html", {"form": form}, status=400)
+        response["HX-Retarget"] = "#new-bookmark-form"
+        response["HX-Reswap"] = "outerHTML"
+        return response
     messages.error(request, "Failed to save bookmark. Please check errors.")
     return redirect("feed")
 
@@ -247,13 +250,18 @@ def import_bookmarks_view(request):
                     f"Successfully imported {result['created']} bookmarks ({result['skipped']} skipped).",
                 )
                 return redirect("my_bookmarks")
-            except Exception as e:
-                messages.error(request, f"Error parsing bookmarks file: {e}")
+            except ValueError as e:
+                messages.error(request, str(e))
+            except Exception:
+                messages.error(request, "Could not read that file. Please upload a valid browser bookmarks export.")
+            
     else:
         form = BookmarkImportForm()
-
-    return render(request, "bookmarks/import.html", {"form": form})
-
+    return render(request, "bookmarks/import.html", {
+    "form": form,
+    "max_file_mb": MAX_IMPORT_FILE_BYTES // (1024 * 1024),
+    "max_bookmarks": MAX_IMPORT_BOOKMARKS,
+})
 
 def register_view(request):
     if request.user.is_authenticated:

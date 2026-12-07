@@ -1,4 +1,5 @@
-<form hx-post="{% url 'bookmark_create' %}"
+<form id="new-bookmark-form"
+      hx-post="{% url 'bookmark_create' %}""
       hx-target="#bookmark-list"
       hx-swap="afterbegin"
       hx-on::after-request="if(event.detail.successful) { toggleModal('new-bookmark-modal'); this.reset(); }"

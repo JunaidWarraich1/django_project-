@@ -23,8 +23,7 @@ Pinmark eliminates Single Page Application (SPA) bloat by pairing Django server-
 - **Hypermedia / Frontend:** HTMX 1.9.12, Tailwind CSS
 - **HTML Parsing:** BeautifulSoup4
 - **Database:** Relational SQLite (Development) / PostgreSQL compatible
-- **Testing:** Django Test Suite
-
+- **Testing:** Django Test Suite, pytest + Playwright (browser tests), ruff (linting)
 ---
 
 ## Project Structure
@@ -56,7 +55,7 @@ pinmark/
 
 ---
 
-## Quickstart
+## Local Development Setup
 
 ### 1. Clone & Set Up Virtual Environment
 
@@ -67,6 +66,7 @@ python -m venv .venv
 ```
 
 Activate the virtual environment:
+- **Windows (cmd.exe):** `.venv\Scripts\activate`
 - **Windows (PowerShell):** `.\.venv\Scripts\Activate.ps1`
 - **Linux / macOS:** `source .venv/bin/activate`
 
@@ -78,9 +78,12 @@ pip install -r requirements.txt
 
 ### 3. Environment Configuration
 
-```bash
-cp .env.example .env
-```
+Copy the example environment file:
+
+- **Windows (cmd.exe):** `copy .env.example .env`
+- **Linux / macOS:** `cp .env.example .env`
+
+Open `.env` and make sure it contains `DEBUG=True` for local development.
 
 ### 4. Apply Migrations & Seed Data
 
@@ -97,22 +100,68 @@ python manage.py runserver
 
 Open `http://127.0.0.1:8000/` in your browser.
 
-### 6. Testing HTML Bookmark Import
+---
 
-A Netscape-compliant browser export file `sample_bookmarks.html` is included in the project root. To test file ingestion:
-1. Navigate to `http://127.0.0.1:8000/import/`.
-2. Select `sample_bookmarks.html` and click **Upload & Import Bookmarks**.
-3. Bookmarks and hierarchical folder tags will be extracted via BeautifulSoup into your personal vault.
+## Production Setup
+
+In production, never use the development defaults. Set these environment variables on your server:
+
+| Variable | Value |
+| :--- | :--- |
+| `DEBUG` | `False` |
+| `SECRET_KEY` | A long, random, private string |
+| `ALLOWED_HOSTS` | Your domain name, for example `example.com` |
+
+Before deploying, run Django's deployment check and fix anything it reports:
+
+```bash
+python manage.py check --deploy
+```
 
 ---
 
-## Test Suite Execution
+## Importing Browser Bookmarks
 
-Run the complete test suite:
+Pinmark can import the bookmarks export file (`bookmarks.html`) from Chrome, Firefox, or Safari.
+
+1. Sign in and go to `http://127.0.0.1:8000/import/`.
+2. Choose your export file (a sample file, `sample_bookmarks.html`, is included in the project root) and click **Upload & Import Bookmarks**.
+3. Bookmarks and nested folder names are added to your personal vault as tags.
+
+**Import limits:**
+- Maximum file size: **2 MB**
+- Maximum bookmarks per import: **1000**
+
+Files that break these limits, or that are not valid bookmark exports, are rejected with an error message.
+
+---
+
+## Testing
+
+Run the unit and integration tests:
 
 ```bash
-python manage.py test bookmarks
+python manage.py test
 ```
+
+Run the code style check:
+
+```bash
+pip install ruff
+ruff check .
+```
+
+Run the browser tests (they use Playwright and a real Chromium browser):
+
+```bash
+pip install -r requirements-e2e.txt
+python -m playwright install chromium
+python -m pytest e2e
+```
+
+### Continuous Integration
+
+Every push and pull request runs GitHub Actions (`.github/workflows/ci.yml`). It checks code style with ruff, runs `manage.py check`, checks for missing migrations, runs the test suite, runs the deployment check, and runs the browser tests.
 
 ---
 

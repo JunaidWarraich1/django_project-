@@ -1,5 +1,6 @@
 import re
 from urllib.parse import urlparse
+
 from django import template
 from django.utils.html import escape, format_html
 from django.utils.safestring import mark_safe

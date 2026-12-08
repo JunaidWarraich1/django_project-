@@ -1,7 +1,8 @@
 from bs4 import BeautifulSoup
+from django.db import transaction
 from django.utils.text import slugify
-from .models import Bookmark, Tag
 
+from .models import Bookmark, Tag
 
 MAX_IMPORT_BOOKMARKS = 1000
 ROOT_FOLDER_NAMES = ("Bookmarks", "Bookmarks Bar", "Other Bookmarks")
@@ -23,7 +24,7 @@ def get_enclosing_folder(link):
     name = heading.get_text().strip()
     return "" if name in ROOT_FOLDER_NAMES else name
 
-
+@transaction.atomic  # all bookmarks are imported, or none if anything fails
 def parse_and_import_bookmarks(html_content, user, default_private=False):
     soup = BeautifulSoup(html_content, "html.parser")
     links = soup.find_all("a")

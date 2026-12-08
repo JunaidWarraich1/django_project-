@@ -10,11 +10,10 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_http_methods, require_POST
 
-from .forms import BookmarkForm, BookmarkImportForm, RegisterForm
-from .importer import parse_and_import_bookmarks
+from .forms import MAX_IMPORT_FILE_BYTES, BookmarkForm, BookmarkImportForm, RegisterForm
+from .importer import MAX_IMPORT_BOOKMARKS, parse_and_import_bookmarks
 from .models import Bookmark, Tag, UserProfile
-from .forms import MAX_IMPORT_FILE_BYTES
-from .importer import MAX_IMPORT_BOOKMARKS
+
 
 def feed_view(request):
     tab = request.GET.get("tab", "all")
@@ -257,11 +256,12 @@ def import_bookmarks_view(request):
             
     else:
         form = BookmarkImportForm()
-    return render(request, "bookmarks/import.html", {
-    "form": form,
-    "max_file_mb": MAX_IMPORT_FILE_BYTES // (1024 * 1024),
-    "max_bookmarks": MAX_IMPORT_BOOKMARKS,
-})
+    context = {
+        "form": form,
+        "max_file_mb": MAX_IMPORT_FILE_BYTES // (1024 * 1024),
+        "max_bookmarks": MAX_IMPORT_BOOKMARKS,
+    }
+    return render(request, "bookmarks/import.html", context)  
 
 def register_view(request):
     if request.user.is_authenticated:

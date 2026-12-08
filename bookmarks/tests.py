@@ -1,12 +1,12 @@
-from django.test import TestCase, Client, SimpleTestCase
-from django.contrib.auth.models import User
 from django.contrib.auth import get_user_model
-from django.urls import reverse
-from bookmarks.templatetags.bookmark_filters import highlight
+from django.contrib.auth.models import User
 from django.db.models import Q
-from bookmarks.models import Bookmark, Tag, UserProfile
-from bookmarks.templatetags.bookmark_filters import domain
+from django.test import Client, SimpleTestCase, TestCase
+from django.urls import reverse
+
 from bookmarks.importer import parse_and_import_bookmarks
+from bookmarks.models import Bookmark, Tag, UserProfile
+from bookmarks.templatetags.bookmark_filters import domain, highlight
 
 
 class BookmarkModelTests(TestCase):

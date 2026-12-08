@@ -22,7 +22,7 @@ Pinmark eliminates Single Page Application (SPA) bloat by pairing Django server-
 - **Backend:** Python 3.12+, Django 5.2
 - **Hypermedia / Frontend:** HTMX 1.9.12, Tailwind CSS
 - **HTML Parsing:** BeautifulSoup4
-- **Database:** Relational SQLite (Development) / PostgreSQL compatible
+- **Database:** SQLite for local development; PostgreSQL in production (selected with DATABASE_URL, tested in CI)
 - **Testing:** Django Test Suite, pytest + Playwright (browser tests), ruff (linting)
 ---
 
@@ -111,6 +111,9 @@ In production, never use the development defaults. Set these environment variabl
 | `DEBUG` | `False` |
 | `SECRET_KEY` | A long, random, private string |
 | `ALLOWED_HOSTS` | Your domain name, for example `example.com` |
+| `DATABASE_URL` | Your PostgreSQL connection, for example `postgres://user:password@host:5432/dbname` |
+
+**Why `DATABASE_URL` is required:** local development stores data in a SQLite file. Many hosting platforms wipe local files on every restart or redeploy, which would delete all accounts and bookmarks. With `DEBUG=False` the app refuses to start without `DATABASE_URL`, so this can never happen silently. After setting it, create the tables once with `python manage.py migrate`.
 
 Before deploying, run Django's deployment check and fix anything it reports:
 

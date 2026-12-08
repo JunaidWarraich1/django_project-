@@ -2,7 +2,9 @@ from django import forms
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
+from django.db import transaction
 from django.utils.text import slugify
+
 from .models import Bookmark, Tag
 
 
@@ -54,19 +56,20 @@ class BookmarkForm(forms.ModelForm):
         if user:
             instance.user = user
         if commit:
-            instance.save()
-            tags_raw = self.cleaned_data.get("tags_input", "")
-            if tags_raw:
-                names = [t.strip() for t in tags_raw.split(",") if t.strip()]
-                instance.tags.clear()
-                for name in names:
-                    tag_slug = slugify(name)[:50]
-                    if tag_slug:
-                        tag, _ = Tag.objects.get_or_create(
-                            slug=tag_slug,
-                            defaults={"name": name[:50]},
-                        )
-                        instance.tags.add(tag)
+            with transaction.atomic():  # the bookmark and its tags are saved together or not at all
+                instance.save()
+                tags_raw = self.cleaned_data.get("tags_input", "")
+                if tags_raw:
+                    names = [t.strip() for t in tags_raw.split(",") if t.strip()]
+                    instance.tags.clear()
+                    for name in names:
+                        tag_slug = slugify(name)[:50]
+                        if tag_slug:
+                            tag, _ = Tag.objects.get_or_create(
+                                slug=tag_slug,
+                                defaults={"name": name[:50]},
+                            )
+                            instance.tags.add(tag)
         return instance
 
 

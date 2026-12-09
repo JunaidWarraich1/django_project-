@@ -115,6 +115,10 @@ In production, never use the development defaults. Set these environment variabl
 
 **Why `DATABASE_URL` is required:** local development stores data in a SQLite file. Many hosting platforms wipe local files on every restart or redeploy, which would delete all accounts and bookmarks. With `DEBUG=False` the app refuses to start without `DATABASE_URL`, so this can never happen silently. After setting it, create the tables once with `python manage.py migrate`.
 
+**On every deploy:** run `python manage.py migrate` before starting the new version, so any database changes are applied.
+
+**Static files:** Pinmark's own pages load their CSS and JavaScript from CDNs, so they need no static files from your server. Only the Django admin (`/admin/`) uses static files. To have it styled in production, serve them with your host's static-file feature or a package such as WhiteNoise. This needs `STATIC_ROOT` and `python manage.py collectstatic`, which this project does not configure yet.
+
 Before deploying, run Django's deployment check and fix anything it reports:
 
 ```bash
@@ -164,7 +168,7 @@ python -m pytest e2e
 
 ### Continuous Integration
 
-Every push and pull request runs GitHub Actions (`.github/workflows/ci.yml`). It checks code style with ruff, runs `manage.py check`, checks for missing migrations, runs the test suite, runs the deployment check, and runs the browser tests.
+Every push and pull request runs GitHub Actions (`.github/workflows/ci.yml`). It checks code style with ruff, runs `manage.py check`, checks for missing migrations, runs the test suite on SQLite, runs the deployment check, runs the test suite again against a real PostgreSQL database, and runs the browser tests.
 
 ---
 

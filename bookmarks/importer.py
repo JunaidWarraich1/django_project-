@@ -1,8 +1,8 @@
 from bs4 import BeautifulSoup
 from django.db import transaction
-from django.utils.text import slugify
 
 from .models import Bookmark, Tag
+from .tags import MAX_TAGS_PER_BOOKMARK, MAX_TAGS_PER_IMPORT, clean_tag_names
 
 MAX_IMPORT_BOOKMARKS = 1000
 MAX_URL_LENGTH = Bookmark._meta.get_field("url").max_length  # 2000, the database column size
@@ -27,7 +27,7 @@ def get_enclosing_folder(link):
 
 
 @transaction.atomic  # all bookmarks are imported, or none if anything fails
-def parse_and_import_bookmarks(html_content, user, default_private=False):
+def parse_and_import_bookmarks(html_content, user, default_private=True):
     html_content = html_content.replace("\x00", "")  # PostgreSQL rejects NUL characters
     soup = BeautifulSoup(html_content, "html.parser")
     links = soup.find_all("a")
@@ -37,6 +37,8 @@ def parse_and_import_bookmarks(html_content, user, default_private=False):
         )
     created_count = 0
     skipped_count = 0
+    tag_cache = {}  # slug -> Tag, so each distinct tag is looked up in the database only once
+    tags_used = 0  # tags attached so far, checked against MAX_TAGS_PER_IMPORT
 
     for a in links:
         url = a.get("href", "").strip()
@@ -67,12 +69,11 @@ def parse_and_import_bookmarks(html_content, user, default_private=False):
                 if text_node:
                     description = str(text_node).strip()
 
-        tags_raw = a.get("tags", "")
-        tag_names = [t.strip() for t in tags_raw.split(",") if t.strip()]
-
+        # The folder name goes first so the tag limit never cuts it off.
         folder_tag = get_enclosing_folder(a).lower()
-        if folder_tag and folder_tag not in [t.lower() for t in tag_names]:
-            tag_names.append(folder_tag)
+        candidate_names = ([folder_tag] if folder_tag else []) + a.get("tags", "").split(",")
+        allowed = min(MAX_TAGS_PER_BOOKMARK, MAX_TAGS_PER_IMPORT - tags_used)
+        tag_pairs = clean_tag_names(candidate_names, allowed)
 
         bookmark = Bookmark.objects.create(
             user=user,
@@ -82,14 +83,15 @@ def parse_and_import_bookmarks(html_content, user, default_private=False):
             is_private=default_private,
         )
 
-        for name in tag_names:
-            tag_slug = slugify(name)[:50]
-            if tag_slug:
-                tag, _ = Tag.objects.get_or_create(
-                    slug=tag_slug,
-                    defaults={"name": name[:50]},
-                )
-                bookmark.tags.add(tag)
+        tags = []
+        for tag_slug, name in tag_pairs:
+            tag = tag_cache.get(tag_slug)
+            if tag is None:
+                tag, _ = Tag.objects.get_or_create(slug=tag_slug, defaults={"name": name})
+                tag_cache[tag_slug] = tag
+            tags.append(tag)
+        bookmark.tags.add(*tags)
+        tags_used += len(tags)
 
         created_count += 1
 

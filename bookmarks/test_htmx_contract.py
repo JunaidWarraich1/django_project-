@@ -38,7 +38,8 @@ class ImportPageTests(TestCase):
     def test_limits_text_appears(self):
         response = self.client.get(reverse("import_bookmarks"))
         self.assertContains(
-            response, "Limits: up to 2 MB per file and 1000 bookmarks per import."
+            response,
+            "Limits: up to 2 MB per file, 1000 bookmarks per import and 10 tags per bookmark",
         )
 
     def test_unexpected_error_is_not_shown(self):

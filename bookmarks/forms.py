@@ -3,9 +3,9 @@ from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.utils.text import slugify
 
 from .models import Bookmark, Tag
+from .tags import MAX_TAGS_PER_BOOKMARK, clean_tag_names
 
 
 class BookmarkForm(forms.ModelForm):
@@ -18,6 +18,12 @@ class BookmarkForm(forms.ModelForm):
             }
         ),
     )
+
+    def clean_tags_input(self):
+        raw = self.cleaned_data.get("tags_input", "")
+        if len(clean_tag_names(raw.split(","), MAX_TAGS_PER_BOOKMARK + 1)) > MAX_TAGS_PER_BOOKMARK:
+            raise ValidationError(f"Please use at most {MAX_TAGS_PER_BOOKMARK} different tags.")
+        return raw
 
     class Meta:
         model = Bookmark
@@ -60,16 +66,10 @@ class BookmarkForm(forms.ModelForm):
                 instance.save()
                 tags_raw = self.cleaned_data.get("tags_input", "")
                 if tags_raw:
-                    names = [t.strip() for t in tags_raw.split(",") if t.strip()]
                     instance.tags.clear()
-                    for name in names:
-                        tag_slug = slugify(name)[:50]
-                        if tag_slug:
-                            tag, _ = Tag.objects.get_or_create(
-                                slug=tag_slug,
-                                defaults={"name": name[:50]},
-                            )
-                            instance.tags.add(tag)
+                    for tag_slug, name in clean_tag_names(tags_raw.split(",")):
+                        tag, _ = Tag.objects.get_or_create(slug=tag_slug, defaults={"name": name})
+                        instance.tags.add(tag)
         return instance
 
 
@@ -85,9 +85,11 @@ class BookmarkImportForm(forms.Form):
             }
         )
     )
+    # Ticked by default: a browser export can hold links the person never meant to
+    # publish, so imported bookmarks are only public if the person unticks the box.
     is_private = forms.BooleanField(
         required=False,
-        initial=False,
+        initial=True,
         widget=forms.CheckboxInput(
             attrs={
                 "class": "w-4 h-4 rounded border-bordercol text-brand focus:ring-brand bg-surface",

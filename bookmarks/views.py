@@ -13,6 +13,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 from .forms import MAX_IMPORT_FILE_BYTES, BookmarkForm, BookmarkImportForm, RegisterForm
 from .importer import MAX_IMPORT_BOOKMARKS, parse_and_import_bookmarks
 from .models import Bookmark, Tag, UserProfile
+from .tags import MAX_TAGS_PER_BOOKMARK
 
 
 def clean_text(value):
@@ -268,6 +269,7 @@ def import_bookmarks_view(request):
         "form": form,
         "max_file_mb": MAX_IMPORT_FILE_BYTES // (1024 * 1024),
         "max_bookmarks": MAX_IMPORT_BOOKMARKS,
+        "max_tags": MAX_TAGS_PER_BOOKMARK,
     }
     return render(request, "bookmarks/import.html", context)
 

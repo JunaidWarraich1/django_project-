@@ -1,5 +1,6 @@
 import os
 import sys
+import warnings
 from pathlib import Path
 
 import dj_database_url
@@ -56,6 +57,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",  # serves static files (the admin CSS and JS) in production
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -127,6 +129,18 @@ USE_I18N = True
 
 USE_TZ = True
 
-STATIC_URL = "static/"
+# Static files: STATIC_URL starts with "/" so the links also work on nested pages such
+# as /admin/auth/user/. "collectstatic" copies every static file into STATIC_ROOT and
+# WhiteNoise serves them from there, so production needs no separate file server.
+STATIC_URL = "/static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
+}
+if DEBUG or TESTING:
+    # WhiteNoise warns that staticfiles/ is missing until "collectstatic" has run. That is
+    # normal on a development machine, so the warning is hidden there and kept in production.
+    warnings.filterwarnings("ignore", message="No directory at", category=UserWarning)
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

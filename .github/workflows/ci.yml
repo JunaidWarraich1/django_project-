@@ -45,6 +45,14 @@ jobs:
           # "check --deploy" never connects to the database, so this job needs no PostgreSQL service.
           DATABASE_URL: "postgres://user:password@placeholder.invalid:5432/dbname"
 
+      - name: Collect static files
+        run: python manage.py collectstatic --noinput
+        env:
+          DEBUG: "False"
+          SECRET_KEY: "ci-only-long-random-secret-key-0123456789-abcdefghijklmnopqrstuvwxyz-ABCDEFGHIJKLMNOP"
+          ALLOWED_HOSTS: "example.com"
+          DATABASE_URL: "postgres://user:password@placeholder.invalid:5432/dbname"
+
   postgres:
     name: Tests on PostgreSQL
     runs-on: ubuntu-latest

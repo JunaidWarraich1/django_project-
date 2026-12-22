@@ -105,3 +105,40 @@ class DatabaseSettingsTests(SimpleTestCase):
         result = self.read_settings(DEBUG="True")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.strip(), "django.db.backends.sqlite3")
+
+
+class StaticFilesSettingsTests(TestCase):
+    """The admin needs working static files in production (review round 5)."""
+
+    def test_static_url_is_absolute_so_nested_admin_pages_find_their_files(self):
+        # Django quietly adds a leading "/" when it loads settings, so check the value
+        # written in config/settings.py itself, not only the one Django hands back.
+        import config.settings as settings_file
+
+        self.assertEqual(settings_file.STATIC_URL, "/static/")
+        self.assertTrue(settings.STATIC_URL.startswith("/"))
+
+    def test_admin_login_page_links_to_absolute_static_paths(self):
+        response = self.client.get("/admin/login/")
+        self.assertContains(response, 'href="/static/admin/css/base.css"')
+
+    def test_whitenoise_comes_right_after_the_security_middleware(self):
+        middleware = list(settings.MIDDLEWARE)
+        self.assertEqual(
+            middleware[middleware.index("django.middleware.security.SecurityMiddleware") + 1],
+            "whitenoise.middleware.WhiteNoiseMiddleware",
+        )
+
+    def test_collectstatic_gathers_the_admin_files_into_static_root(self):
+        import tempfile
+
+        from django.core.management import call_command
+        from django.test import override_settings
+
+        with tempfile.TemporaryDirectory() as folder:
+            with override_settings(STATIC_ROOT=folder):
+                call_command("collectstatic", interactive=False, verbosity=0)
+            self.assertTrue(Path(folder, "admin", "css", "base.css").is_file())
+
+    def test_static_root_is_configured(self):
+        self.assertTrue(settings.STATIC_ROOT)

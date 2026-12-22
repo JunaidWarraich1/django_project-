@@ -36,12 +36,18 @@ pinmark/
 │   ├── urls.py               # Route definitions
 │   ├── forms.py              # BookmarkForm, BookmarkImportForm, RegisterForm
 │   ├── importer.py           # BeautifulSoup Netscape HTML parser
-│   ├── tests.py              # Unit & integration test suite
+│   ├── tags.py               # Tag cleaning, de-duplication and tag limits
+│   ├── tests.py              # Core unit & integration tests
+│   ├── test_security.py      # Privacy, ownership, CSRF and redirect tests
+│   ├── test_htmx_contract.py # HTMX response and import page tests
+│   ├── test_deployment.py    # Settings, PostgreSQL, atomic import, static files tests
+│   ├── test_robustness.py    # Odd input must never cause a 500 error
+│   ├── test_import_safety.py # Tag limits and the private-by-default import
 │   ├── admin.py              # Admin configurations
 │   └── templatetags/
 │       └── bookmark_filters.py # Custom domain and highlight filters
 ├── config/
-│   ├── settings.py           # Application settings with .env loading
+│   ├── settings.py           # Application settings with .env loading, static files
 │   ├── urls.py               # Root URL configuration
 │   └── wsgi.py
 ├── templates/
@@ -117,7 +123,13 @@ In production, never use the development defaults. Set these environment variabl
 
 **On every deploy:** run `python manage.py migrate` before starting the new version, so any database changes are applied.
 
-**Static files:** Pinmark's own pages load their CSS and JavaScript from CDNs, so they need no static files from your server. Only the Django admin (`/admin/`) uses static files. To have it styled in production, serve them with your host's static-file feature or a package such as WhiteNoise. This needs `STATIC_ROOT` and `python manage.py collectstatic`, which this project does not configure yet.
+**Static files:** Pinmark's own pages load their CSS and JavaScript from CDNs. Only the Django admin (`/admin/`) uses static files from your server. `STATIC_URL` is `/static/`, `STATIC_ROOT` is the `staticfiles/` folder, and [WhiteNoise](https://whitenoise.readthedocs.io/) serves the files, so no separate file server is needed. On every deploy, after `migrate`, run:
+
+```bash
+python manage.py collectstatic --noinput
+```
+
+This copies the admin's CSS and JavaScript into `staticfiles/` (which is not committed to git). CI runs the same command.
 
 Before deploying, run Django's deployment check and fix anything it reports:
 
@@ -132,14 +144,20 @@ python manage.py check --deploy
 Pinmark can import the bookmarks export file (`bookmarks.html`) from Chrome, Firefox, or Safari.
 
 1. Sign in and go to `http://127.0.0.1:8000/import/`.
-2. Choose your export file (a sample file, `sample_bookmarks.html`, is included in the project root) and click **Upload & Import Bookmarks**.
+2. Choose your export file (a sample file, `sample_bookmarks.html`, is included in the project root) and click **Start HTML Ingestion**.
 3. Bookmarks and nested folder names are added to your personal vault as tags.
+
+**Privacy:** the box **Import all as private** is ticked by default, so imported bookmarks are only visible to you. Untick it only if you want every imported bookmark to appear in the community feed and on your public profile.
 
 **Import limits:**
 - Maximum file size: **2 MB**
 - Maximum bookmarks per import: **1000**
+- Maximum tags per bookmark: **10** (the folder name is kept first, extra tags are ignored)
+- Maximum tags per import file: **2000** (after that, bookmarks are still imported but get no more tags)
 
-Files that break these limits, or that are not valid bookmark exports, are rejected with an error message.
+Tags are trimmed and de-duplicated before they are saved, so `Python`, `python` and ` PYTHON ` count as one tag. The add/edit bookmark form allows at most 10 different tags too.
+
+Files that break the file-size or bookmark limits, or that are not valid bookmark exports, are rejected with an error message.
 
 ---
 
@@ -168,7 +186,7 @@ python -m pytest e2e
 
 ### Continuous Integration
 
-Every push and pull request runs GitHub Actions (`.github/workflows/ci.yml`). It checks code style with ruff, runs `manage.py check`, checks for missing migrations, runs the test suite on SQLite, runs the deployment check, runs the test suite again against a real PostgreSQL database, and runs the browser tests.
+Every push and pull request runs GitHub Actions (`.github/workflows/ci.yml`). It checks code style with ruff, runs `manage.py check`, checks for missing migrations, runs the test suite on SQLite, runs the deployment check and `collectstatic`, runs the test suite again against a real PostgreSQL database, and runs the browser tests.
 
 ---
 

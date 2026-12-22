@@ -43,6 +43,7 @@ pinmark/
 │   ├── test_deployment.py    # Settings, PostgreSQL, atomic import, static files tests
 │   ├── test_robustness.py    # Odd input must never cause a 500 error
 │   ├── test_import_safety.py # Tag limits and the private-by-default import
+│   ├── test_rule_coverage.py # Own-bookmarks list, POST-only privacy toggle, web-links-only import, highlight escaping
 │   ├── admin.py              # Admin configurations
 │   └── templatetags/
 │       └── bookmark_filters.py # Custom domain and highlight filters
@@ -157,7 +158,9 @@ Pinmark can import the bookmarks export file (`bookmarks.html`) from Chrome, Fir
 
 Tags are trimmed and de-duplicated before they are saved, so `Python`, `python` and ` PYTHON ` count as one tag. The add/edit bookmark form allows at most 10 different tags too.
 
-Files that break the file-size or bookmark limits, or that are not valid bookmark exports, are rejected with an error message.
+Files that break the file-size or bookmark limits, or that are not valid bookmark exports, are rejected with an error message. Only `http://` and `https://` links are imported; other links (`javascript:`, `ftp:`, `file:` and so on) are skipped.
+
+**All or nothing:** an import runs as one database transaction. If anything goes wrong part-way through, none of the file is saved, so you never end up with half an import. Fix the problem and upload the file again.
 
 ---
 

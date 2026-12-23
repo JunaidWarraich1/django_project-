@@ -19,6 +19,12 @@ class BookmarkForm(forms.ModelForm):
         ),
     )
 
+    def clean_url(self):
+        url = self.cleaned_data["url"]
+        if not url.lower().startswith(("http://", "https://")):
+            raise ValidationError("Only http and https links can be saved.")
+        return url
+
     def clean_tags_input(self):
         raw = self.cleaned_data.get("tags_input", "")
         if len(clean_tag_names(raw.split(","), MAX_TAGS_PER_BOOKMARK + 1)) > MAX_TAGS_PER_BOOKMARK:

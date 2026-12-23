@@ -1,10 +1,12 @@
+import logging
+
 from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.models import User
 from django.core.paginator import Paginator
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.http import Http404, HttpResponse, HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -15,6 +17,8 @@ from .forms import MAX_IMPORT_FILE_BYTES, BookmarkForm, BookmarkImportForm, Regi
 from .importer import MAX_IMPORT_BOOKMARKS, parse_and_import_bookmarks
 from .models import Bookmark, Tag, UserProfile
 from .tags import MAX_TAGS_PER_BOOKMARK
+
+logger = logging.getLogger(__name__)
 
 
 def clean_text(value):
@@ -60,7 +64,11 @@ def feed_view(request):
     page_number = request.GET.get("page", 1)
     page_obj = paginator.get_page(page_number)
 
-    popular_tags = Tag.objects.filter(bookmarks__is_private=False).distinct()[:15]
+    popular_tags = (
+        Tag.objects.filter(bookmarks__is_private=False)
+        .annotate(uses=Count("bookmarks"))
+        .order_by("-uses", "name")[:15]
+    )
 
     context = {
         "page_obj": page_obj,
@@ -273,6 +281,7 @@ def import_bookmarks_view(request):
             except ValueError as e:
                 messages.error(request, str(e))
             except Exception:
+                logger.exception("Bookmark import failed")
                 messages.error(request, "Could not read that file. Please upload a valid browser bookmarks export.")
     else:
         form = BookmarkImportForm()

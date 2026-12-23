@@ -146,7 +146,7 @@ Pinmark can import the bookmarks export file (`bookmarks.html`) from Chrome, Fir
 
 1. Sign in and go to `http://127.0.0.1:8000/import/`.
 2. Choose your export file (a sample file, `sample_bookmarks.html`, is included in the project root) and click **Start HTML Ingestion**.
-3. Bookmarks and nested folder names are added to your personal vault as tags.
+3. Bookmarks are added to your personal vault, and the name of the folder that directly holds each one becomes a tag. The browser's own top folders (such as "Bookmarks bar") are not used as tags.
 
 **Privacy:** the box **Import all as private** is ticked by default, so imported bookmarks are only visible to you. Untick it only if you want every imported bookmark to appear in the community feed and on your public profile.
 

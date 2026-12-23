@@ -37,3 +37,8 @@ class TagNameTests(TestCase):
         self.assertEqual(self.add("https://e.com/old", "C++").status_code, 302)
         parse_and_import_bookmarks('<DL><DT><A HREF="https://e.com/imp" TAGS="C++">x</A></DL>', self.user)
         self.assertEqual(Tag.objects.count(), 1)
+
+    def test_browser_top_folders_are_not_tags(self):
+        html = '<DL><DT><H3>Bookmarks bar</H3><DL><DT><A HREF="https://e.com/bar">x</A></DL></DL>'
+        parse_and_import_bookmarks(html, self.user)
+        self.assertEqual(self.names("https://e.com/bar"), [])

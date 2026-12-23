@@ -6,7 +6,8 @@ from .tags import MAX_TAGS_PER_BOOKMARK, MAX_TAGS_PER_IMPORT, clean_tag_names
 
 MAX_IMPORT_BOOKMARKS = 1000
 MAX_URL_LENGTH = Bookmark._meta.get_field("url").max_length  # 2000, the database column size
-ROOT_FOLDER_NAMES = ("Bookmarks", "Bookmarks Bar", "Other Bookmarks")
+# The browser's own top folders (Chrome, Firefox, Safari), compared in lower case.
+ROOT_FOLDER_NAMES = ("bookmarks", "bookmarks bar", "other bookmarks", "bookmarks toolbar", "bookmarks menu", "favorites")
 
 
 def get_enclosing_folder(link):
@@ -23,7 +24,7 @@ def get_enclosing_folder(link):
     if heading is None:
         return ""
     name = heading.get_text().strip()
-    return "" if name in ROOT_FOLDER_NAMES else name
+    return "" if name.lower() in ROOT_FOLDER_NAMES else name
 
 
 @transaction.atomic  # all bookmarks are imported, or none if anything fails

@@ -49,6 +49,7 @@ pinmark/
 │   ├── test_tags.py          # Tag names, C/C++/C#, Urdu tags, browser folders
 │   ├── test_links.py         # Search terms stay whole in links
 │   ├── test_add_button.py    # Add Bookmark only where it works
+│   ├── test_guide.py         # The code shown in the PDF guide still exists in the project
 │   ├── admin.py              # Admin configurations
 │   └── templatetags/
 │       └── bookmark_filters.py # Custom domain and highlight filters
@@ -62,6 +63,8 @@ pinmark/
 │   └── bookmarks/            # Full-page templates and HTMX partial fragments
 ├── e2e/                      # Playwright browser tests
 ├── sample_bookmarks.html     # Sample file for trying the import
+├── build_learning_guide_pdf.py # Rebuilds the PDF guide (needs: pip install reportlab)
+├── guide_snippets.py     # Reads the guide's code from the real files
 ├── seed_demo.py              # Demo data for local development only (refuses unless DEBUG=True)
 ├── requirements.txt          # Project dependencies
 └── manage.py

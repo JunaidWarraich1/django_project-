@@ -7,9 +7,9 @@ django.setup()
 
 from django.conf import settings  # noqa: E402
 from django.contrib.auth.models import User  # noqa: E402
-from django.utils.text import slugify  # noqa: E402
 
-from bookmarks.models import Bookmark, Tag, UserProfile  # noqa: E402
+from bookmarks.models import Bookmark, UserProfile, get_or_create_tag  # noqa: E402
+from bookmarks.tags import make_tag_slug  # noqa: E402
 
 
 def seed():
@@ -103,7 +103,7 @@ def seed():
         )
         if created or not bm.tags.exists():
             for tag_name in b_data["tags"]:
-                tag, _ = Tag.objects.get_or_create(slug=slugify(tag_name), defaults={"name": tag_name})
+                tag = get_or_create_tag(make_tag_slug(tag_name), tag_name)
                 bm.tags.add(tag)
 
     print("Database successfully seeded.")

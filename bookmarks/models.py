@@ -1,21 +1,31 @@
 from django.contrib.auth.models import User
-from django.db import models
+from django.db import IntegrityError, models
 from django.db.models.signals import post_save
 from django.dispatch import receiver
-from django.utils.text import slugify
+
+from .tags import make_tag_slug
 
 
 class Tag(models.Model):
     name = models.CharField(max_length=50, unique=True)
-    slug = models.SlugField(max_length=50, unique=True, blank=True)
+    slug = models.SlugField(max_length=50, unique=True, blank=True, allow_unicode=True)
 
     def save(self, *args, **kwargs):
         if not self.slug:
-            self.slug = slugify(self.name)
+            self.slug = make_tag_slug(self.name)
         super().save(*args, **kwargs)
 
     def __str__(self):
         return self.name
+
+
+def get_or_create_tag(slug, name):
+    """Return the tag with this slug, creating it if needed."""
+    try:
+        tag, _ = Tag.objects.get_or_create(slug=slug, defaults={"name": name})
+    except IntegrityError:  # an older row has this name under another slug
+        tag = Tag.objects.get(name=name)
+    return tag
 
 
 class Bookmark(models.Model):

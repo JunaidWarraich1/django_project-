@@ -1,7 +1,7 @@
 from bs4 import BeautifulSoup
 from django.db import transaction
 
-from .models import Bookmark, Tag
+from .models import Bookmark, get_or_create_tag
 from .tags import MAX_TAGS_PER_BOOKMARK, MAX_TAGS_PER_IMPORT, clean_tag_names
 
 MAX_IMPORT_BOOKMARKS = 1000
@@ -87,7 +87,7 @@ def parse_and_import_bookmarks(html_content, user, default_private=True):
         for tag_slug, name in tag_pairs:
             tag = tag_cache.get(tag_slug)
             if tag is None:
-                tag, _ = Tag.objects.get_or_create(slug=tag_slug, defaults={"name": name})
+                tag = get_or_create_tag(tag_slug, name)
                 tag_cache[tag_slug] = tag
             tags.append(tag)
         bookmark.tags.add(*tags)

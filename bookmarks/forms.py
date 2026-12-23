@@ -4,7 +4,7 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.db import transaction
 
-from .models import Bookmark, Tag
+from .models import Bookmark, get_or_create_tag
 from .tags import MAX_TAGS_PER_BOOKMARK, clean_tag_names
 
 
@@ -68,7 +68,7 @@ class BookmarkForm(forms.ModelForm):
                 if tags_raw:
                     instance.tags.clear()
                     for tag_slug, name in clean_tag_names(tags_raw.split(",")):
-                        tag, _ = Tag.objects.get_or_create(slug=tag_slug, defaults={"name": name})
+                        tag = get_or_create_tag(tag_slug, name)
                         instance.tags.add(tag)
         return instance
 

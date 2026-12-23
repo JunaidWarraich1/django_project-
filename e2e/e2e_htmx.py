@@ -206,3 +206,17 @@ def test_delete_bookmark_without_page_reload(logged_in_page, live_server, user):
     expect(card).to_have_count(0, timeout=10000)
     assert not Bookmark.objects.filter(pk=bookmark.id).exists()
     assert page.evaluate("window.__marker") == "still-here"
+
+
+def test_first_bookmark_hides_the_empty_message(logged_in_page, live_server):
+    page = logged_in_page
+    page.goto(live_server.url + reverse("my_bookmarks"))
+
+    page.get_by_role("button", name="Add Bookmark").click()
+    form = page.locator("#new-bookmark-form")
+    form.locator("input[name=url]").fill("https://example.com/first")
+    form.locator("input[name=title]").fill("My first link")
+    form.get_by_role("button", name="Save Bookmark").click()
+
+    expect(page.locator("#bookmark-list article")).to_have_count(1, timeout=10000)
+    expect(page.locator("#bookmark-list .empty-state")).to_be_hidden()

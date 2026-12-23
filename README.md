@@ -198,7 +198,7 @@ Every push and pull request runs GitHub Actions (`.github/workflows/ci.yml`). It
 | Key | Action |
 | :--- | :--- |
 | `/` | Focus search bar |
-| `n` | Open new bookmark modal |
+| `n` | Open new bookmark modal (Public Feed and My Bookmarks) |
 | `?` | Toggle shortcuts modal |
 | `j` / `k` | Scroll down / up |
 | `Esc` | Close modal / defocus |

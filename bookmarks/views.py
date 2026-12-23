@@ -62,6 +62,7 @@ def feed_view(request):
         "tag_slug": tag_slug,
         "popular_tags": popular_tags,
         "form": BookmarkForm() if request.user.is_authenticated else None,
+        "can_add": True,  # this page has the list that a new card is added to
     }
 
     if request.htmx:
@@ -111,6 +112,7 @@ def my_bookmarks_view(request):
         "privacy": privacy,
         "user_tags": user_tags,
         "form": BookmarkForm(),
+        "can_add": True,
     }
 
     if request.htmx:

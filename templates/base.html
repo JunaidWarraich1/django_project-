@@ -24,6 +24,10 @@
       }
     }
   </script>
+  <style>
+    /* Hide the "No bookmarks found" box as soon as a new card is added above it. */
+    #bookmark-list > article ~ .empty-state { display: none; }
+  </style>
 </head>
 <body class="bg-darkbg text-zinc-100 min-h-screen font-sans antialiased flex flex-col selection:bg-brand selection:text-black"
       hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
@@ -56,11 +60,13 @@
         </button>
 
         {% if user.is_authenticated %}
+          {% if can_add %}
           <button onclick="toggleModal('new-bookmark-modal')" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-brand text-black hover:bg-brand-hover transition-colors rounded-lg shadow-sm">
             <span>+</span>
             <span>Add Bookmark</span>
             <kbd class="hidden sm:inline font-mono text-[10px] bg-black/20 px-1 py-0.5 rounded ml-1">n</kbd>
           </button>
+          {% endif %}
 
           <a href="{% url 'user_profile' user.username %}" class="text-xs font-mono text-zinc-300 hover:text-brand px-2 py-1 bg-surface-light border border-bordercol rounded-md">
             @{{ user.username }}
@@ -107,7 +113,7 @@
     </div>
   </footer>
 
-  {% if user.is_authenticated %}
+  {% if user.is_authenticated and can_add %}
     <div id="new-bookmark-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
       <div class="bg-surface border border-bordercol rounded-2xl max-w-lg w-full p-6 shadow-2xl relative" onclick="event.stopPropagation()">
         <div class="flex items-center justify-between pb-4 mb-4 border-b border-bordercol">

@@ -2,11 +2,13 @@
   {% for bookmark in page_obj %}
     {% include "bookmarks/partials/bookmark_card.html" with bookmark=bookmark %}
   {% empty %}
-    <div class="text-center py-12 px-4 rounded-xl border border-dashed border-bordercol bg-surface/40">
+    <div class="empty-state text-center py-12 px-4 rounded-xl border border-dashed border-bordercol bg-surface/40">
       <div class="text-3xl mb-3">📭</div>
       <h4 class="font-semibold text-zinc-300 text-sm mb-1">No bookmarks found</h4>
       <p class="text-xs text-zinc-500 max-w-sm mx-auto">
-        {% if query %}
+        {% if target_user %}
+          No public bookmarks to show.
+        {% elif query %}
           No results matched "<span class="text-brand font-medium">{{ query }}</span>". Try clearing the search or using another keyword.
         {% elif tag_slug %}
           No bookmarks currently tagged with #{{ tag_slug }}.

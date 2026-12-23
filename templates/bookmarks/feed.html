@@ -17,11 +17,11 @@
     <div class="flex items-center gap-2">
       {% if user.is_authenticated %}
         <div class="inline-flex rounded-lg border border-bordercol bg-surface p-1 text-xs">
-          <a href="?tab=all{% if query %}&q={{ query }}{% endif %}{% if tag_slug %}&tag={{ tag_slug }}{% endif %}"
+          <a href="?tab=all{% if query %}&q={{ query|urlencode }}{% endif %}{% if tag_slug %}&tag={{ tag_slug|urlencode }}{% endif %}"
              class="px-3 py-1 rounded-md font-medium transition-colors {% if tab == 'all' %}bg-surface-light text-brand shadow-sm{% else %}text-zinc-400 hover:text-white{% endif %}">
             All Public
           </a>
-          <a href="?tab=following{% if query %}&q={{ query }}{% endif %}{% if tag_slug %}&tag={{ tag_slug }}{% endif %}"
+          <a href="?tab=following{% if query %}&q={{ query|urlencode }}{% endif %}{% if tag_slug %}&tag={{ tag_slug|urlencode }}{% endif %}"
              class="px-3 py-1 rounded-md font-medium transition-colors {% if tab == 'following' %}bg-surface-light text-brand shadow-sm{% else %}text-zinc-400 hover:text-white{% endif %}">
             Following Feed
           </a>
@@ -56,7 +56,7 @@
       <span class="text-zinc-500">Filtered by tag:</span>
       <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-brand/10 border border-brand/30 text-brand font-mono font-medium">
         #{{ tag_slug }}
-        <a href="?tab={{ tab }}{% if query %}&q={{ query }}{% endif %}" class="hover:text-white font-bold ml-1" title="Clear tag filter">&times;</a>
+        <a href="?tab={{ tab }}{% if query %}&q={{ query|urlencode }}{% endif %}" class="hover:text-white font-bold ml-1" title="Clear tag filter">&times;</a>
       </span>
     </div>
   {% endif %}
@@ -65,7 +65,7 @@
     <div class="flex flex-wrap items-center gap-1.5 pt-1">
       <span class="text-[11px] font-mono text-zinc-500 uppercase tracking-wider mr-1">Popular:</span>
       {% for t in popular_tags %}
-        <a href="?tag={{ t.slug }}{% if tab %}&tab={{ tab }}{% endif %}"
+        <a href="?tag={{ t.slug|urlencode }}{% if tab %}&tab={{ tab }}{% endif %}"
            class="text-[11px] font-mono px-2 py-0.5 rounded border border-bordercol/60 bg-surface text-zinc-400 hover:text-brand hover:border-brand/40 transition-colors">
           #{{ t.name }}
         </a>

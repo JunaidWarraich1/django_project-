@@ -16,15 +16,15 @@
 
     <div class="flex items-center gap-2">
       <div class="inline-flex rounded-lg border border-bordercol bg-surface p-1 text-xs">
-        <a href="?privacy=all{% if query %}&q={{ query }}{% endif %}{% if tag_slug %}&tag={{ tag_slug }}{% endif %}"
+        <a href="?privacy=all{% if query %}&q={{ query|urlencode }}{% endif %}{% if tag_slug %}&tag={{ tag_slug|urlencode }}{% endif %}"
            class="px-3 py-1 rounded-md font-medium transition-colors {% if privacy == 'all' %}bg-surface-light text-brand shadow-sm{% else %}text-zinc-400 hover:text-white{% endif %}">
           All
         </a>
-        <a href="?privacy=public{% if query %}&q={{ query }}{% endif %}{% if tag_slug %}&tag={{ tag_slug }}{% endif %}"
+        <a href="?privacy=public{% if query %}&q={{ query|urlencode }}{% endif %}{% if tag_slug %}&tag={{ tag_slug|urlencode }}{% endif %}"
            class="px-3 py-1 rounded-md font-medium transition-colors {% if privacy == 'public' %}bg-surface-light text-brand shadow-sm{% else %}text-zinc-400 hover:text-white{% endif %}">
           Public
         </a>
-        <a href="?privacy=private{% if query %}&q={{ query }}{% endif %}{% if tag_slug %}&tag={{ tag_slug }}{% endif %}"
+        <a href="?privacy=private{% if query %}&q={{ query|urlencode }}{% endif %}{% if tag_slug %}&tag={{ tag_slug|urlencode }}{% endif %}"
            class="px-3 py-1 rounded-md font-medium transition-colors {% if privacy == 'private' %}bg-surface-light text-brand shadow-sm{% else %}text-zinc-400 hover:text-white{% endif %}">
           Private Only
         </a>
@@ -63,7 +63,7 @@
       <span class="text-zinc-500">Filtered by your tag:</span>
       <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-brand/10 border border-brand/30 text-brand font-mono font-medium">
         #{{ tag_slug }}
-        <a href="?privacy={{ privacy }}{% if query %}&q={{ query }}{% endif %}" class="hover:text-white font-bold ml-1" title="Clear tag filter">&times;</a>
+        <a href="?privacy={{ privacy }}{% if query %}&q={{ query|urlencode }}{% endif %}" class="hover:text-white font-bold ml-1" title="Clear tag filter">&times;</a>
       </span>
     </div>
   {% endif %}
@@ -72,7 +72,7 @@
     <div class="flex flex-wrap items-center gap-1.5 pt-1">
       <span class="text-[11px] font-mono text-zinc-500 uppercase tracking-wider mr-1">Your Tags:</span>
       {% for t in user_tags %}
-        <a href="?tag={{ t.slug }}&privacy={{ privacy }}"
+        <a href="?tag={{ t.slug|urlencode }}&privacy={{ privacy }}"
            class="text-[11px] font-mono px-2 py-0.5 rounded border border-bordercol/60 bg-surface text-zinc-400 hover:text-brand hover:border-brand/40 transition-colors">
           #{{ t.name }}
         </a>

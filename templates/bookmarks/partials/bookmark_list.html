@@ -21,8 +21,8 @@
     <nav class="pt-6 flex items-center justify-between border-t border-bordercol text-xs font-mono">
       <div>
         {% if page_obj.has_previous %}
-          <a href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if tab %}&tab={{ tab }}{% endif %}{% if tag_slug %}&tag={{ tag_slug }}{% endif %}{% if privacy %}&privacy={{ privacy }}{% endif %}"
-             hx-get="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if tab %}&tab={{ tab }}{% endif %}{% if tag_slug %}&tag={{ tag_slug }}{% endif %}{% if privacy %}&privacy={{ privacy }}{% endif %}"
+          <a href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query|urlencode }}{% endif %}{% if tab %}&tab={{ tab }}{% endif %}{% if tag_slug %}&tag={{ tag_slug|urlencode }}{% endif %}{% if privacy %}&privacy={{ privacy }}{% endif %}"
+             hx-get="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query|urlencode }}{% endif %}{% if tab %}&tab={{ tab }}{% endif %}{% if tag_slug %}&tag={{ tag_slug|urlencode }}{% endif %}{% if privacy %}&privacy={{ privacy }}{% endif %}"
              hx-target="#bookmark-list"
              hx-push-url="true"
              class="px-3 py-1.5 rounded-lg border border-bordercol bg-surface hover:border-brand text-zinc-300 hover:text-white transition-colors">
@@ -37,8 +37,8 @@
 
       <div>
         {% if page_obj.has_next %}
-          <a href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if tab %}&tab={{ tab }}{% endif %}{% if tag_slug %}&tag={{ tag_slug }}{% endif %}{% if privacy %}&privacy={{ privacy }}{% endif %}"
-             hx-get="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if tab %}&tab={{ tab }}{% endif %}{% if tag_slug %}&tag={{ tag_slug }}{% endif %}{% if privacy %}&privacy={{ privacy }}{% endif %}"
+          <a href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query|urlencode }}{% endif %}{% if tab %}&tab={{ tab }}{% endif %}{% if tag_slug %}&tag={{ tag_slug|urlencode }}{% endif %}{% if privacy %}&privacy={{ privacy }}{% endif %}"
+             hx-get="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query|urlencode }}{% endif %}{% if tab %}&tab={{ tab }}{% endif %}{% if tag_slug %}&tag={{ tag_slug|urlencode }}{% endif %}{% if privacy %}&privacy={{ privacy }}{% endif %}"
              hx-target="#bookmark-list"
              hx-push-url="true"
              class="px-3 py-1.5 rounded-lg border border-bordercol bg-surface hover:border-brand text-zinc-300 hover:text-white transition-colors">

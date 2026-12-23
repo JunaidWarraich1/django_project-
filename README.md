@@ -44,6 +44,11 @@ pinmark/
 │   ├── test_robustness.py    # Odd input must never cause a 500 error
 │   ├── test_import_safety.py # Tag limits and the private-by-default import
 │   ├── test_rule_coverage.py # Own-bookmarks list, POST-only privacy toggle, web-links-only import, highlight escaping
+│   ├── test_guards.py        # One test for each security rule and setting
+│   ├── test_seed.py          # The demo seed script refuses to run in production
+│   ├── test_tags.py          # Tag names, C/C++/C#, Urdu tags, browser folders
+│   ├── test_links.py         # Search terms stay whole in links
+│   ├── test_add_button.py    # Add Bookmark only where it works
 │   ├── admin.py              # Admin configurations
 │   └── templatetags/
 │       └── bookmark_filters.py # Custom domain and highlight filters
@@ -55,7 +60,9 @@ pinmark/
 │   ├── base.html             # Main layout, Tailwind, HTMX, keyboard listener
 │   ├── auth/                 # Login and registration templates
 │   └── bookmarks/            # Full-page templates and HTMX partial fragments
-├── seed_demo.py              # Demo database seed utility
+├── e2e/                      # Playwright browser tests
+├── sample_bookmarks.html     # Sample file for trying the import
+├── seed_demo.py              # Demo data for local development only (refuses unless DEBUG=True)
 ├── requirements.txt          # Project dependencies
 └── manage.py
 ```
@@ -99,6 +106,8 @@ python manage.py migrate
 python seed_demo.py
 ```
 
+`seed_demo.py` creates demo accounts whose password is written in the file, so it only runs when `DEBUG=True`. Never use these accounts on a public server.
+
 ### 5. Launch Development Server
 
 ```bash
@@ -131,6 +140,10 @@ python manage.py collectstatic --noinput
 ```
 
 This copies the admin's CSS and JavaScript into `staticfiles/` (which is not committed to git). CI runs the same command.
+
+**Web server:** `runserver` is only for development. In production, run `config.wsgi` with a WSGI server such as gunicorn (not included in `requirements.txt`).
+
+**Known limit:** there is no limit on repeated wrong passwords. Add one (for example `django-axes`, or a rate limit at your host) before opening the site to the public.
 
 Before deploying, run Django's deployment check and fix anything it reports:
 

@@ -8,7 +8,7 @@ Pinmark is a high-performance, minimalist social bookmarking platform inspired b
 
 Pinmark eliminates Single Page Application (SPA) bloat by pairing Django server-rendered HTML partials with HTMX client-side DOM swapping:
 
-- **Hypermedia-Driven CRUD:** Real-time bookmark additions, privacy toggles, and deletions swap HTML fragments directly into the DOM without full page reloads or client-side state engines.
+- **Hypermedia-Driven Updates:** Real-time bookmark additions, privacy toggles, and deletions swap HTML fragments directly into the DOM without full page reloads or client-side state engines.
 - **Debounced Multi-Field Search:** Powered by Django `Q` objects across titles, descriptions, URLs, and tags with 300ms input debouncing.
 - **Asymmetrical Social Graph:** Self-referential `ManyToManyField` with `symmetrical=False`, powering independent user follow/unfollow streams and customized follower feeds.
 - **Netscape Bookmark File Ingestion:** Automated ingestion of standard browser export HTML files (`bookmarks.html` from Chrome, Firefox, Safari) using BeautifulSoup DOM traversal.
@@ -156,9 +156,9 @@ Pinmark can import the bookmarks export file (`bookmarks.html`) from Chrome, Fir
 - Maximum tags per bookmark: **10** (the folder name is kept first, extra tags are ignored)
 - Maximum tags per import file: **2000** (after that, bookmarks are still imported but get no more tags)
 
-Tags are trimmed and de-duplicated before they are saved, so `Python`, `python` and ` PYTHON ` count as one tag. The add/edit bookmark form allows at most 10 different tags too.
+Tags are trimmed and de-duplicated before they are saved, so `Python`, `python` and ` PYTHON ` count as one tag. The add bookmark form allows at most 10 different tags too. Bookmarks cannot be edited after saving (only deleted or switched between public and private).
 
-Files that break the file-size or bookmark limits, or that are not valid bookmark exports, are rejected with an error message. Only `http://` and `https://` links are imported; other links (`javascript:`, `ftp:`, `file:` and so on) are skipped.
+Files that break the file-size or bookmark limits, or that contain no links at all, are rejected with an error message. Only `http://` and `https://` links are imported; other links (`javascript:`, `ftp:`, `file:` and so on) are skipped.
 
 **All or nothing:** an import runs as one database transaction. If anything goes wrong part-way through, none of the file is saved, so you never end up with half an import. Fix the problem and upload the file again.
 

@@ -1,4 +1,5 @@
 from django.contrib.auth import get_user_model
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 from django.urls import reverse
 
@@ -55,6 +56,17 @@ class ImportAcceptsOnlyWebLinksTests(TestCase):
 
         self.assertEqual(result, {"created": 1, "skipped": 4})
         self.assertEqual(list(Bookmark.objects.values_list("url", flat=True)), ["https://ok.example/page"])
+
+
+class ImportNeedsLinksTests(TestCase):
+    def test_a_file_without_links_shows_an_error(self):
+        user = User.objects.create_user("erin", password="T7#vq9!Lm2xR")
+        self.client.force_login(user)
+        upload = SimpleUploadedFile("photo.html", b"\x89PNG not bookmarks")
+
+        response = self.client.post(reverse("import_bookmarks"), {"html_file": upload}, follow=True)
+
+        self.assertContains(response, "No bookmarks were found")
 
 
 class HighlightEscapesAllTextTests(TestCase):

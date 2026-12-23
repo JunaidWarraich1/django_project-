@@ -31,6 +31,8 @@ def parse_and_import_bookmarks(html_content, user, default_private=True):
     html_content = html_content.replace("\x00", "")  # PostgreSQL rejects NUL characters
     soup = BeautifulSoup(html_content, "html.parser")
     links = soup.find_all("a")
+    if not links:
+        raise ValueError("No bookmarks were found in that file. Please upload a browser bookmarks export.")
     if len(links) > MAX_IMPORT_BOOKMARKS:
         raise ValueError(
             f"Too many bookmarks in one file ({len(links)}); the limit is {MAX_IMPORT_BOOKMARKS}."

@@ -55,3 +55,12 @@ class ImportPageTests(TestCase):
             )
         self.assertNotContains(response, "secret-internal-detail")
         self.assertContains(response, "Could not read that file.")
+
+class HistoryRestoreTests(TestCase):
+    def test_history_restore_gets_the_full_page(self):
+        User.objects.create_user("zed", password="T7#vq9!Lm2xR")
+        self.client.force_login(User.objects.get(username="zed"))
+        for url in ("/", "/my-bookmarks/", "/u/zed/"):
+            response = self.client.get(url, HTTP_HX_REQUEST="true", HTTP_HX_HISTORY_RESTORE_REQUEST="true")
+            self.assertContains(response, "<html")
+            self.assertIn("HX-Request", response["Vary"])

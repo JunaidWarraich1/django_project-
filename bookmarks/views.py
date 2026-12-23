@@ -9,6 +9,7 @@ from django.http import Http404, HttpResponse, HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_http_methods, require_POST
+from django.views.decorators.vary import vary_on_headers
 
 from .forms import MAX_IMPORT_FILE_BYTES, BookmarkForm, BookmarkImportForm, RegisterForm
 from .importer import MAX_IMPORT_BOOKMARKS, parse_and_import_bookmarks
@@ -21,6 +22,12 @@ def clean_text(value):
     return value.replace("\x00", "").strip()
 
 
+def wants_partial(request):
+    """True for a normal HTMX request. A history restore needs the whole page."""
+    return bool(request.htmx) and not request.htmx.history_restore_request
+
+
+@vary_on_headers("HX-Request")
 def feed_view(request):
     tab = request.GET.get("tab", "all")
     query = clean_text(request.GET.get("q", ""))
@@ -65,13 +72,14 @@ def feed_view(request):
         "can_add": True,  # this page has the list that a new card is added to
     }
 
-    if request.htmx:
+    if wants_partial(request):
         return render(request, "bookmarks/partials/bookmark_list.html", context)
 
     return render(request, "bookmarks/feed.html", context)
 
 
 @login_required
+@vary_on_headers("HX-Request")
 def my_bookmarks_view(request):
     query = clean_text(request.GET.get("q", ""))
     tag_slug = clean_text(request.GET.get("tag", ""))
@@ -115,7 +123,7 @@ def my_bookmarks_view(request):
         "can_add": True,
     }
 
-    if request.htmx:
+    if wants_partial(request):
         return render(request, "bookmarks/partials/bookmark_list.html", context)
 
     return render(request, "bookmarks/my_bookmarks.html", context)
@@ -173,6 +181,7 @@ def bookmark_delete_view(request, pk):
     return redirect("my_bookmarks")
 
 
+@vary_on_headers("HX-Request")
 def user_profile_view(request, username):
     if "\x00" in username:
         raise Http404
@@ -208,7 +217,7 @@ def user_profile_view(request, username):
         "tag_slug": tag_slug,
     }
 
-    if request.htmx:
+    if wants_partial(request):
         return render(request, "bookmarks/partials/bookmark_list.html", context)
 
     return render(request, "bookmarks/user_profile.html", context)

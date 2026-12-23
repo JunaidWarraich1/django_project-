@@ -38,6 +38,10 @@ class TagNameTests(TestCase):
         parse_and_import_bookmarks('<DL><DT><A HREF="https://e.com/imp" TAGS="C++">x</A></DL>', self.user)
         self.assertEqual(Tag.objects.count(), 1)
 
+    def test_slug_never_exceeds_the_column_size(self):
+        self.add("https://e.com/plus", "+" * 49 + "a")
+        self.assertLessEqual(len(Tag.objects.get().slug), 50)
+
     def test_browser_top_folders_are_not_tags(self):
         html = '<DL><DT><H3>Bookmarks bar</H3><DL><DT><A HREF="https://e.com/bar">x</A></DL></DL>'
         parse_and_import_bookmarks(html, self.user)

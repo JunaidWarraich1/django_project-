@@ -21,6 +21,11 @@ class SearchTermInLinksTests(TestCase):
             self.assertContains(response, 'hx-get="?page=2&q=R%26D%20%23')
             self.assertNotContains(response, "&q=R&amp;D")
 
+    def test_previous_page_link_keeps_the_whole_search_term(self):
+        response = self.client.get(reverse("feed"), {"q": "R&D #", "page": 2})
+        self.assertContains(response, 'href="?page=1&q=R%26D%20%23')
+        self.assertContains(response, 'hx-get="?page=1&q=R%26D%20%23')
+
     def test_tag_links_are_encoded(self):
         response = self.client.get(reverse("feed"))
         self.assertContains(response, "?tag=%D9%BE")

@@ -110,7 +110,7 @@ class ViewAndHTMXTests(TestCase):
     def setUp(self):
         self.client = Client()
         self.user = User.objects.create_user(username="view_user", password="password123")
-        self.client.login(username="view_user", password="password123")
+        self.client.force_login(User.objects.get(username="view_user"))
 
         self.tag_python = Tag.objects.create(name="python")
         self.tag_web = Tag.objects.create(name="web")

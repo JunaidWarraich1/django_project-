@@ -49,6 +49,7 @@ pinmark/
 │   ├── test_tags.py          # Tag names, C/C++/C#, Urdu tags, browser folders
 │   ├── test_links.py         # Search terms stay whole in links
 │   ├── test_add_button.py    # Add Bookmark only where it works
+│   ├── test_rate_limit.py    # Repeated wrong passwords are locked out
 │   ├── test_guide.py         # The code shown in the PDF guide still exists in the project
 │   ├── admin.py              # Admin configurations
 │   └── templatetags/
@@ -146,7 +147,9 @@ This copies the admin's CSS and JavaScript into `staticfiles/` (which is not com
 
 **Web server:** `runserver` is only for development. In production, run `config.wsgi` with a WSGI server such as gunicorn (not included in `requirements.txt`).
 
-**Known limit:** there is no limit on repeated wrong passwords. Add one (for example `django-axes`, or a rate limit at your host) before opening the site to the public.
+**Login rate limit:** after 5 wrong passwords for one username from one IP address, that pair is locked for 15 minutes (`django-axes`, also covers `/admin/`). A successful login resets the count. To unlock everyone by hand: `python manage.py axes_reset`.
+
+**Known limit:** behind a reverse proxy every visitor can appear to come from the proxy's address, so anyone could lock another username for 15 minutes. Configure the client IP for your host (see the django-axes documentation). Registration is not rate limited.
 
 Before deploying, run Django's deployment check and fix anything it reports:
 

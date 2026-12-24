@@ -1,5 +1,6 @@
 Django==5.2.20
 django-htmx==1.29.0
+django-axes==9.1.0
 beautifulsoup4==4.15.0
 python-dotenv==1.2.4
 whitenoise==6.12.0

@@ -743,7 +743,7 @@ page_obj = paginator.get_page(page_number)"""
         ),
         (
             "Security 4: What is still missing?",
-            "There is no limit on repeated wrong passwords. It is listed in the README and should be added before a public launch.",
+            "Login is rate limited (5 wrong passwords, 15 minutes), but registration is not, and behind a proxy the client IP must be configured.",
         ),
         (
             "Q1: Why did you use HTMX instead of React or Vue?",

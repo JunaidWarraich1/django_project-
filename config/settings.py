@@ -28,6 +28,12 @@ if not SECRET_KEY:
             "(and DEBUG=True for local development)."
         )
 
+if not DEBUG and not TESTING and (len(SECRET_KEY) < 50 or SECRET_KEY.startswith("django-insecure-")):
+    raise ImproperlyConfigured(
+        "SECRET_KEY is too weak for production: it needs at least 50 random characters "
+        "(see .env.example for how to generate one)."
+    )
+
 ALLOWED_HOSTS = [
     h.strip()
     for h in os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")

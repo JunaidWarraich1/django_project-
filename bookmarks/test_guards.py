@@ -193,6 +193,21 @@ class SettingsGuardTests(SimpleTestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("SECRET_KEY is not set", result.stderr)
 
+    def test_weak_or_placeholder_secret_key_is_refused_in_production(self):
+        for weak in ("change-me-to-a-long-random-string", "django-insecure-" + "a" * 60, "k" * 49):
+            with self.subTest(secret_key=weak):
+                result = self.read(SECRET_KEY=weak, DATABASE_URL="postgres://u:p@db.example.com/x")
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("SECRET_KEY is too weak", result.stderr)
+
+    def test_fifty_random_characters_are_enough_in_production(self):
+        result = self.read(SECRET_KEY="k" * 50, DATABASE_URL="postgres://u:p@db.example.com/x")
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_short_secret_key_is_still_fine_for_local_development(self):
+        result = self.read(DEBUG="True", SECRET_KEY="short")
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_production_is_the_default_and_is_hardened(self):
         result = self.read(SECRET_KEY="k" * 60, DATABASE_URL="postgres://u:p@db.example.com/x")
         self.assertEqual(result.returncode, 0, result.stderr)
